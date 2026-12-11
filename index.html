@@ -267,6 +267,52 @@
       #trocoWrap { display: none; margin-top: 12px; }
       #trocoWrap.show { display: block; }
 
+      /* ---------- Pix ---------- */
+      .pix-box {
+        display: none;
+        margin-top: 16px;
+        background: #eefaf2;
+        border: 2px solid var(--green);
+        border-radius: 16px;
+        padding: 18px 16px;
+      }
+      @media (prefers-color-scheme: dark) { .pix-box { background: #14301d; border-color: #2f9e57; } }
+      .pix-box.show { display: block; }
+      .pix-box-final { margin: 4px 0 2px; }
+      .pix-head { display: flex; align-items: center; gap: 10px; }
+      .pix-head h3 { font-size: 1.25rem; font-weight: 800; color: #0d5c2c; }
+      @media (prefers-color-scheme: dark) { .pix-head h3 { color: #5fd68b; } }
+      .pix-head-icon {
+        flex: 0 0 auto; width: 38px; height: 38px; border-radius: 10px;
+        background: var(--green); color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.02em;
+      }
+      .pix-label { margin: 14px 0 2px; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+      .pix-key-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+      .pix-key {
+        font-family: "Baloo 2", sans-serif; font-weight: 800;
+        font-size: clamp(1.55rem, 6vw, 1.95rem); line-height: 1.1; color: var(--ink);
+        letter-spacing: 0.01em; word-break: keep-all;
+      }
+      .pix-copy-btn {
+        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 0.98rem;
+        background: var(--green); color: #fff; border: none; border-radius: 999px;
+        padding: 10px 18px; min-height: 48px; cursor: pointer;
+        box-shadow: 0 3px 0 var(--green-dark);
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .pix-copy-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--green-dark); }
+      .pix-copied { font-weight: 800; font-size: 0.92rem; color: var(--green-dark); display: none; }
+      @media (prefers-color-scheme: dark) { .pix-copied { color: #5fd68b; } }
+      .pix-copied.show { display: inline; }
+      .pix-details { margin: 16px 0 0; display: grid; gap: 0; border-top: 1.5px dashed rgba(18,140,66,0.35); }
+      .pix-details > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1.5px dashed rgba(18,140,66,0.22); }
+      .pix-details dt { font-weight: 800; font-size: 0.92rem; color: var(--ink-2); flex: 0 0 auto; }
+      .pix-details dd { margin: 0; font-weight: 800; font-size: 0.95rem; text-align: right; color: var(--ink); }
+      .pix-check { margin: 12px 0 0; font-size: 0.94rem; font-weight: 700; line-height: 1.45; color: #0d5c2c; }
+      @media (prefers-color-scheme: dark) { .pix-check { color: #a8e6bc; } }
+
       /* ---------- Bottom bar ---------- */
       .bar {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
@@ -611,6 +657,29 @@
             <button type="button" data-pay="Cartão">Cartão</button>
             <button type="button" data-pay="Dinheiro">Dinheiro</button>
           </div>
+
+          <div class="pix-box show" id="pixBox">
+            <div class="pix-head">
+              <span class="pix-head-icon" aria-hidden="true">PIX</span>
+              <h3>Pague com Pix</h3>
+            </div>
+            <p class="pix-label">Chave Pix — telefone</p>
+            <div class="pix-key-row">
+              <span class="pix-key">(85) 92151-9576</span>
+              <button type="button" class="pix-copy-btn" data-copy-pix>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copiar chave
+              </button>
+              <span class="pix-copied" data-pix-feedback aria-live="polite">Chave copiada!</span>
+            </div>
+            <dl class="pix-details">
+              <div><dt>Nome</dt><dd>Francisco Herben de Sousa</dd></div>
+              <div><dt>CPF</dt><dd>***.762.203-**</dd></div>
+              <div><dt>Instituição</dt><dd>Caixa Econômica Federal</dd></div>
+            </dl>
+            <p class="pix-check">Confira se os dados batem antes de confirmar o Pix.</p>
+          </div>
+
           <div id="trocoWrap">
             <label class="field">
               <span>Troco para quanto? <span class="opt">(opcional)</span></span>
@@ -640,6 +709,29 @@
             Entregas somente em Horizonte.
           </p>
           <div class="area-warn" id="areaWarnFinal" role="note">Parece que você está fora de Horizonte. Entregamos somente em Horizonte, mas você pode enviar o pedido mesmo assim que a gente avalia.</div>
+
+          <div class="pix-box pix-box-final show" id="pixBoxFinal">
+            <div class="pix-head">
+              <span class="pix-head-icon" aria-hidden="true">PIX</span>
+              <h3>Pague com Pix</h3>
+            </div>
+            <p class="pix-label">Chave Pix — telefone</p>
+            <div class="pix-key-row">
+              <span class="pix-key">(85) 92151-9576</span>
+              <button type="button" class="pix-copy-btn" data-copy-pix>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copiar chave
+              </button>
+              <span class="pix-copied" data-pix-feedback aria-live="polite">Chave copiada!</span>
+            </div>
+            <dl class="pix-details">
+              <div><dt>Nome</dt><dd>Francisco Herben de Sousa</dd></div>
+              <div><dt>CPF</dt><dd>***.762.203-**</dd></div>
+              <div><dt>Instituição</dt><dd>Caixa Econômica Federal</dd></div>
+            </dl>
+            <p class="pix-check">Confira se os dados batem antes de confirmar o Pix.</p>
+          </div>
+
           <button type="button" class="btn-send" id="waBtn1">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
             <span id="waBtn1Label">Abrir no WhatsApp — (85) 92151-9576</span>
@@ -1000,13 +1092,53 @@
       }
 
       /* ---------- Pagamento ---------- */
+      function updatePixVisibility() {
+        var isPix = state.pay === "Pix";
+        var b1 = $("pixBox"); if (b1) b1.classList.toggle("show", isPix);
+        var b2 = $("pixBoxFinal"); if (b2) b2.classList.toggle("show", isPix);
+      }
       $("payPills").addEventListener("click", function (ev) {
         var btn = ev.target.closest("button[data-pay]");
         if (!btn) return;
         state.pay = btn.getAttribute("data-pay");
         this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === btn); });
         $("trocoWrap").classList.toggle("show", state.pay === "Dinheiro");
+        updatePixVisibility();
       });
+
+      /* Copiar chave Pix: copia só os números (85921519576) */
+      document.querySelectorAll("[data-copy-pix]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var box = btn.closest(".pix-box");
+          var feedback = box ? box.querySelector("[data-pix-feedback]") : null;
+          function done() {
+            if (!feedback) return;
+            feedback.classList.add("show");
+            clearTimeout(btn._pixT);
+            btn._pixT = setTimeout(function () { feedback.classList.remove("show"); }, 2500);
+          }
+          var key = "85921519576";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(key).then(done).catch(function () { fallbackCopy(key); done(); });
+          } else {
+            fallbackCopy(key);
+            done();
+          }
+        });
+      });
+      function fallbackCopy(text) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "absolute";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (e) {}
+      }
 
       /* data mínima = hoje */
       (function () {
@@ -1260,6 +1392,7 @@
 
         saveProfile(p);
         resetSendState();
+        updatePixVisibility();
         refreshArea();
         /* Código curto do pedido: vai na mensagem do WhatsApp, nas
            observações da ponte e fica salvo no histórico do cliente. */
@@ -1451,6 +1584,7 @@
       renderBar();
       refreshMode();
       refreshArea();
+      updatePixVisibility();
       renderHistory();
     </script>
   </body>
