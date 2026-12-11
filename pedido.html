@@ -779,7 +779,7 @@
           </div>
           <h2 id="h-meus-pedidos">Meus pedidos</h2>
         </div>
-        <p class="step-sub">Aqui ficam os pedidos que você já fez por esta página, do mais recente ao mais antigo. Você recebe cada atualização do seu pedido no WhatsApp: aceito, preparando, saiu para entrega e entregue.</p>
+        <p class="step-sub">Aqui ficam os pedidos que você já fez por esta página, do mais recente ao mais antigo. Acompanhe o andamento do seu pedido aqui nesta página — atualiza automaticamente.</p>
         <div class="history-list" id="historyList"></div>
       </section>
     </main>
@@ -1244,9 +1244,21 @@
 
       /* ---------- Histórico de pedidos (localStorage) ----------
          Cada pedido finalizado fica salvo só neste aparelho. O status
-         exibido aqui é o acompanhamento dos passos; as atualizações
-         reais (aceito, preparando, saiu, finalizado) chegam pelo WhatsApp. */
+         exibido aqui é atualizado automaticamente a partir do controle
+         da loja (planilha compartilhada), sem avisos por WhatsApp:
+         o cliente acompanha tudo nesta página. */
       var TRACK_STEPS = ["Pedido enviado", "Aceito", "Preparando", "Saiu para entrega", "Finalizado"];
+      var TRACK_STEPS_RETIRADA = ["Pedido enviado", "Aceito", "Preparando", "Pronto para retirada", "Finalizado"];
+      var STATUS_CSV_URL = "https://docs.google.com/spreadsheets/d/1x5OlEqRt_ogSxFC6NU6Xolh_C4KHpPRF__kH5mGGMKE/gviz/tq?tqx=out:csv&sheet=P%C3%A1gina1&tq=select%20B%2C%20L";
+      var STATUS_ORDER = { enviado: 0, pendente: 0, confirmado: 1, em_producao: 2, saiu_para_entrega: 3, entregue: 4, cancelado: 99 };
+      var STATUS_LABEL = { enviado: "Pedido enviado", pendente: "Pedido enviado", confirmado: "Aceito", em_producao: "Preparando", saiu_para_entrega: "Saiu para entrega", entregue: "Finalizado", cancelado: "Cancelado" };
+      function normalizeStatus(s) { return String(s || "").trim().toLowerCase(); }
+      function statusIndex(s) { var n = normalizeStatus(s); return (n in STATUS_ORDER) ? STATUS_ORDER[n] : 0; }
+      function statusLabelFor(o) {
+        var n = normalizeStatus(o && o.status);
+        if (n === "saiu_para_entrega" && o && o.mode === "retirada") return "Pronto para retirada";
+        return STATUS_LABEL[n] || "Pedido enviado";
+      }
       function loadHistory() {
         try {
           var raw = localStorage.getItem(HISTORY_KEY);
@@ -1283,25 +1295,28 @@
           return;
         }
         list.innerHTML = orders.map(function (o) {
-          var cancelled = o.status === "cancelado";
+          var cancelled = normalizeStatus(o.status) === "cancelado";
+          var curIdx = statusIndex(o.status);
           var d = new Date(o.ts);
           var dateText = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
           var itemsHtml = (o.items || []).map(function (it) { return "<li>" + escHtml(it) + "</li>"; }).join("");
-          var stepsHtml = TRACK_STEPS.map(function (label, idx) {
+          var stepsForOrder = o.mode === "retirada" ? TRACK_STEPS_RETIRADA : TRACK_STEPS;
+          var stepsHtml = stepsForOrder.map(function (label, idx) {
             if (cancelled) return '<li><span class="dot" aria-hidden="true"></span>' + label + "</li>";
-            if (idx === 0) return '<li class="done current"><span class="dot" aria-hidden="true">✓</span>' + label + "</li>";
+            if (idx < curIdx) return '<li class="done"><span class="dot" aria-hidden="true">✓</span>' + label + "</li>";
+            if (idx === curIdx) return '<li class="done current"><span class="dot" aria-hidden="true">✓</span>' + label + "</li>";
             return '<li><span class="dot" aria-hidden="true"></span>' + label + "</li>";
           }).join("");
-          var canCancel = !cancelled && isTodayTs(o.ts);
+          var canCancel = !cancelled && curIdx < 3;
           var cancelHtml = "";
           if (cancelled) {
-            cancelHtml = '<p class="cancel-note">Pedido cancelado por você pelo site.</p>';
+            cancelHtml = '<p class="cancel-note">' + (o.cancelledBy === "cliente" ? "Pedido cancelado por você pelo site." : "Pedido cancelado.") + '</p>';
           } else if (canCancel) {
             cancelHtml =
-              '<p class="cancel-note">Você pode cancelar enquanto o pedido não sair para entrega.</p>' +
+              '<p class="cancel-note">' + (o.mode === "retirada" ? "Você pode cancelar enquanto o pedido não ficar pronto para retirada." : "Você pode cancelar enquanto o pedido não sair para entrega.") + '</p>' +
               '<button type="button" class="btn-cancel" data-cancel="' + escHtml(o.code) + '">Cancelar pedido</button>' +
               '<div class="cancel-confirm" id="confirm-' + escHtml(o.code) + '">' +
-                '<p>Cancelar o pedido ' + escHtml(o.code) + '? A gente recebe o aviso do cancelamento na hora pelo WhatsApp e no nosso controle.</p>' +
+                '<p>Cancelar o pedido ' + escHtml(o.code) + '? O cancelamento entra na hora no nosso controle.</p>' +
                 '<div class="row">' +
                   '<button type="button" class="btn-confirm-cancel" data-confirm-cancel="' + escHtml(o.code) + '">Sim, cancelar pedido</button>' +
                   '<button type="button" class="btn-back" data-back-cancel="' + escHtml(o.code) + '">Voltar</button>' +
@@ -1311,7 +1326,7 @@
           return '<article class="card order-card' + (cancelled ? " cancelled" : "") + '">' +
             '<div class="order-head"><div><span class="order-code">Pedido ' + escHtml(o.code) + '</span>' +
             '<span class="order-date">' + escHtml(dateText) + "</span></div>" +
-            '<span class="status-badge' + (cancelled ? " cancelled" : "") + '">' + (cancelled ? "Cancelado" : "Pedido enviado") + "</span></div>" +
+            '<span class="status-badge' + (cancelled ? " cancelled" : "") + '">' + escHtml(statusLabelFor(o)) + "</span></div>" +
             (itemsHtml ? '<ul class="order-items">' + itemsHtml + "</ul>" : "") +
             '<p class="order-meta"><strong>' + (o.mode === "retirada" ? "Retirada" : "Entrega") + "</strong>" +
             (o.when ? " • Para: " + escHtml(o.when) : "") +
@@ -1322,10 +1337,73 @@
               'Pedir de novo' +
             "</button>" +
             (cancelled ? "" : '<ol class="track-steps">' + stepsHtml + "</ol>" +
-            '<p class="track-note">Acompanhe os passos do seu pedido aqui. As atualizações de status — aceito, preparando, saiu para entrega e finalizado — chegam pelo WhatsApp.</p>') +
+            '<p class="track-note">Acompanhe o andamento do seu pedido aqui nesta página — atualiza automaticamente.</p>') +
             cancelHtml +
           "</article>";
         }).join("");
+      }
+
+      /* ---------- Status ao vivo (planilha do controle) ----------
+         Busca ao abrir a página e a cada 30 segundos uma visão só de
+         código + status da planilha compartilhada (consulta gviz
+         "select B, L": B Código BNP-XXXX, L Status — nenhum dado de
+         cliente, telefone ou valor vem na resposta), casa pelo código
+         de cada pedido do histórico local e avança as etapinhas. O
+         último status conhecido fica salvo no localStorage (no próprio
+         histórico): se a busca falhar, nada regride. Status possíveis:
+         pendente/confirmado/em_producao/saiu_para_entrega/entregue/
+         cancelado. */
+      function parseCSV(text) {
+        var rows = [];
+        var row = [];
+        var cur = "";
+        var inQuotes = false;
+        for (var i = 0; i < text.length; i++) {
+          var ch = text.charAt(i);
+          var next = text.charAt(i + 1);
+          if (inQuotes) {
+            if (ch === '"' && next === '"') { cur += '"'; i++; }
+            else if (ch === '"') { inQuotes = false; }
+            else { cur += ch; }
+          } else {
+            if (ch === '"') { inQuotes = true; }
+            else if (ch === ",") { row.push(cur); cur = ""; }
+            else if (ch === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+            else if (ch === "\r") { /* ignora */ }
+            else { cur += ch; }
+          }
+        }
+        if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+        return rows;
+      }
+      function syncLiveStatus() {
+        if (!window.fetch) return;
+        var url = STATUS_CSV_URL + "&_cb=" + Date.now();
+        fetch(url, { cache: "no-store" }).then(function (r) {
+          if (!r.ok) throw new Error("csv " + r.status);
+          return r.text();
+        }).then(function (text) {
+          var rows = parseCSV(text);
+          if (!rows || rows.length < 2) return;
+          var map = {};
+          rows.forEach(function (r, idx) {
+            if (idx === 0) return;
+            var code = String(r[0] || "").trim();
+            var st = normalizeStatus(r[1] || "");
+            if (code && st && (st in STATUS_ORDER)) map[code] = st;
+          });
+          var orders = loadHistory();
+          if (!orders.length) return;
+          var changed = false;
+          orders.forEach(function (o) {
+            var live = map[o.code];
+            if (!live) return;
+            if (normalizeStatus(o.status) === "cancelado") return;
+            if (live === "cancelado") { o.status = "cancelado"; o.cancelledBy = "loja"; changed = true; return; }
+            if (statusIndex(live) > statusIndex(o.status)) { o.status = live; changed = true; }
+          });
+          if (changed) { saveHistory(orders); renderHistory(); }
+        }).catch(function () { /* mantém o último status conhecido salvo no aparelho */ });
       }
 
       /* Cancelamento: avisa a equipe pela ponte (mesma planilha) e abre o
@@ -1353,8 +1431,10 @@
         var orders = loadHistory();
         var order = null;
         orders.forEach(function (o) { if (o.code === code) order = o; });
-        if (!order || order.status === "cancelado") return;
+        if (!order || normalizeStatus(order.status) === "cancelado") return;
+        if (statusIndex(order.status) >= 3) { renderHistory(); return; }
         order.status = "cancelado";
+        order.cancelledBy = "cliente";
         saveHistory(orders);
         renderHistory();
         sendCancelToSheet(order);
@@ -1674,6 +1754,11 @@
       updatePayOnDeliveryLabel();
       updatePaymentUI();
       renderHistory();
+      syncLiveStatus();
+      setInterval(syncLiveStatus, 30000);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) syncLiveStatus();
+      });
     </script>
   </body>
 </html>

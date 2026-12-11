@@ -476,38 +476,6 @@
     if(d.length <= 11) d = "55" + d;
     return "https://wa.me/" + d;
   }
-  function firstName(full){
-    var parts = String(full || "").trim().split(/\s+/);
-    return parts[0] || "cliente";
-  }
-  function statusMessage(o, newStatus){
-    var nome = firstName(o.cliente);
-    var cod = o.codigo;
-    var retirada = isRetirada(o.tipo);
-    switch(newStatus){
-      case "confirmado":
-        return "Olá, " + nome + "! Aqui é o Ben no Ponto 😋 Seu pedido " + cod + " foi aceito e já vai entrar em preparo. Qualquer coisa, chama aqui!";
-      case "em_producao":
-        return "Olá, " + nome + "! Seu pedido " + cod + " está sendo preparado com capricho 🥟 Já já fica pronto!";
-      case "saiu_para_entrega":
-        return retirada
-          ? "Olá, " + nome + "! Seu pedido " + cod + " está pronto para retirada aqui no Ben no Ponto 😋"
-          : "Olá, " + nome + "! Seu pedido " + cod + " saiu para entrega 🛵 Chega em 40 minutos a 1 hora. Fica de olho aí!";
-      case "entregue":
-        return "Olá, " + nome + "! Pedido " + cod + " entregue ✅ Obrigado pela preferência! Uma delícia em cada mordida! Quando quiser pedir de novo, é só chamar ou usar o link da bio do @bennoponto.";
-      case "cancelado":
-        return "Olá, " + nome + ". Seu pedido " + cod + " foi cancelado, como solicitado. Se precisar de qualquer coisa, estamos por aqui!";
-      default:
-        return "";
-    }
-  }
-  function waStatusLink(o, newStatus){
-    var base = waLink(o.whatsapp);
-    if(!base) return "";
-    var msg = statusMessage(o, newStatus);
-    if(!msg) return base;
-    return base + "?text=" + encodeURIComponent(msg);
-  }
   function showToast(msg){
     var t = $("toast");
     t.textContent = msg;
@@ -755,32 +723,15 @@
   }
 
   function changeStatus(o, newStatus){
-    var waUrl = waStatusLink(o, newStatus);
     var displayLabel = (newStatus === "saiu_para_entrega" && isRetirada(o.tipo))
       ? "Pronto para retirada"
       : (STATUS_LABEL[newStatus] || newStatus);
     overrides[o.id] = { status: newStatus, at: Date.now() };
     o.status = newStatus;
     render();
-    var opened = false;
-    if(waUrl){
-      try{
-        var w = window.open(waUrl, "_blank");
-        opened = !!w;
-      }catch(e){ opened = false; }
-    }
-    var msgHtml = "✅ Atualização enviada, reflete em até 10 minutos. Pedido <b>" + esc(o.codigo) + "</b> marcado como <b>" + esc(displayLabel) + "</b> aqui no painel.";
-    if(waUrl){
-      if(opened){
-        msgHtml += " Abrimos o WhatsApp do cliente com o aviso pronto — é só conferir e enviar por lá.";
-      } else {
-        msgHtml += ' <a href="' + esc(waUrl) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:900">Toque aqui para avisar o cliente no WhatsApp</a> com a mensagem pronta.';
-      }
-    } else {
-      msgHtml += " Este pedido está sem WhatsApp cadastrado, então não deu para abrir o aviso ao cliente.";
-    }
+    var msgHtml = "✅ Atualização enviada, reflete em até 10 minutos. Pedido <b>" + esc(o.codigo) + "</b> marcado como <b>" + esc(displayLabel) + "</b> aqui no painel. O cliente acompanha o andamento na página dele.";
     showMsg(msgHtml, "ok");
-    showToast(opened ? "Atualização enviada — WhatsApp do cliente aberto com o aviso" : "Atualização enviada — reflete em até 10 minutos");
+    showToast("Atualização enviada — reflete em até 10 minutos");
     sendStatus(o, newStatus).catch(function(){
       showToast("Envio feito. Se não refletir em 10 min, avise o Alexandre.");
     });
