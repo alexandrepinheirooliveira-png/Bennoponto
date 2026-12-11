@@ -266,6 +266,17 @@
       .group-label:first-child { margin-top: 0; }
       #trocoWrap { display: none; margin-top: 12px; }
       #trocoWrap.show { display: block; }
+      #payOnDeliveryWrap { display: none; margin-top: 14px; background: var(--surface-2); border: 1.5px dashed var(--line); border-radius: 12px; padding: 12px 14px; }
+      #payOnDeliveryWrap.show { display: block; }
+      #payOnDeliveryWrap .group-label { margin-top: 0; }
+      #payOnDeliveryWrap .pay-delivery-note { margin: 10px 0 0; font-size: 0.9rem; color: var(--ink-2); font-weight: 700; }
+      .saved-auto-note {
+        display: flex; align-items: center; gap: 8px;
+        background: #e7f7ec; color: #0d5c2c;
+        border: 1.5px solid var(--green); border-radius: 12px;
+        padding: 11px 14px; font-size: 0.95rem; font-weight: 800; line-height: 1.4; margin: 0;
+      }
+      @media (prefers-color-scheme: dark) { .saved-auto-note { background: #14301d; color: #5fd68b; } }
 
       /* ---------- Pix ---------- */
       .pix-box {
@@ -657,6 +668,17 @@
             <button type="button" data-pay="Pix" class="on">Pix</button>
             <button type="button" data-pay="Cartão">Cartão</button>
             <button type="button" data-pay="Dinheiro">Dinheiro</button>
+            <button type="button" data-pay="Pagar na entrega" id="payOnDeliveryBtn">Pagar na entrega</button>
+          </div>
+
+          <div id="payOnDeliveryWrap">
+            <p class="group-label" id="lbl-pay-delivery">Como você vai pagar na entrega?</p>
+            <div class="pills" role="group" aria-labelledby="lbl-pay-delivery" id="payOnDeliveryPills">
+              <button type="button" data-subpay="Pix">Pix</button>
+              <button type="button" data-subpay="Cartão">Cartão</button>
+              <button type="button" data-subpay="Dinheiro">Dinheiro</button>
+            </div>
+            <p class="pay-delivery-note">Você paga só quando receber seu pedido. Se preferir, pode deixar a forma em aberto e acertar na hora.</p>
           </div>
 
           <div class="pix-box show" id="pixBox">
@@ -701,6 +723,10 @@
         </div>
         <p class="step-sub">Você não precisa escolher número: ao finalizar, o pedido já abre automaticamente no WhatsApp. É só tocar em <strong>enviar</strong> na conversa e, ao voltar aqui, confirmar também no outro número.</p>
         <div class="card send-card">
+          <p class="saved-auto-note" id="savedAutoNote" role="status">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Seus dados ficaram salvos para o próximo pedido ✔ — nome, WhatsApp e endereço já vêm preenchidos na próxima visita.</span>
+          </p>
           <div class="delivery-time in-card" role="note">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             <span><strong>Pedidos para o mesmo dia: entrega em 40 minutos a 1 hora.</strong></span>
@@ -805,7 +831,7 @@
       MENU.forEach(function (m) { qty[m.id] = 0; });
       FLAVORS.forEach(function (f) { qty[f.id] = 0; });
 
-      var state = { mode: "entrega", pay: "Pix" };
+      var state = { mode: "entrega", pay: "Pix", subPay: "" };
 
       function $(id) { return document.getElementById(id); }
       function money(v) {
@@ -1071,6 +1097,36 @@
       function phoneOk(v) { return v.replace(/\D/g, "").length >= 10; }
 
       /* ---------- Entrega / retirada ---------- */
+      function isPayOnDelivery() {
+        return state.pay === "Pagar na entrega" || state.pay === "Pagar na retirada";
+      }
+      function payOnDeliveryLabel() {
+        return state.mode === "retirada" ? "Pagar na retirada" : "Pagar na entrega";
+      }
+      function updatePayOnDeliveryLabel() {
+        var btn = $("payOnDeliveryBtn");
+        var label = payOnDeliveryLabel();
+        if (btn) {
+          btn.textContent = label;
+          btn.setAttribute("data-pay", label);
+        }
+        if (isPayOnDelivery()) state.pay = label;
+        var lbl = $("lbl-pay-delivery");
+        if (lbl) lbl.textContent = state.mode === "retirada" ? "Como você vai pagar na retirada?" : "Como você vai pagar na entrega?";
+      }
+      function getPayLine() {
+        var troco = $("in-troco") ? $("in-troco").value.trim() : "";
+        if (isPayOnDelivery()) {
+          if (state.subPay) {
+            var s = state.pay + " (" + state.subPay + ")";
+            if (state.subPay === "Dinheiro" && troco) s = state.pay + " (Dinheiro — troco para " + troco + ")";
+            return s;
+          }
+          return state.pay;
+        }
+        if (state.pay === "Dinheiro" && troco) return "Dinheiro (troco para " + troco + ")";
+        return state.pay;
+      }
       function setMode(mode) {
         state.mode = mode;
         $("modeEntrega").classList.toggle("on", mode === "entrega");
@@ -1078,6 +1134,8 @@
         var req = mode === "entrega";
         document.querySelectorAll(".addr-req").forEach(function (el) { el.style.display = req ? "" : "none"; });
         if (!req) ["f-rua", "f-numero", "f-bairro"].forEach(function (id) { $(id).classList.remove("invalid"); });
+        updatePayOnDeliveryLabel();
+        if (typeof updatePaymentUI === "function") updatePaymentUI();
         refreshArea();
       }
       $("modeEntrega").addEventListener("click", function () { setMode("entrega"); });
@@ -1094,17 +1152,37 @@
 
       /* ---------- Pagamento ---------- */
       function updatePixVisibility() {
-        var isPix = state.pay === "Pix";
+        var isPix = state.pay === "Pix" || (isPayOnDelivery() && state.subPay === "Pix");
         var b1 = $("pixBox"); if (b1) b1.classList.toggle("show", isPix);
         var b2 = $("pixBoxFinal"); if (b2) b2.classList.toggle("show", isPix);
+      }
+      function updatePaymentUI() {
+        updatePixVisibility();
+        var wrap = $("payOnDeliveryWrap");
+        if (wrap) wrap.classList.toggle("show", isPayOnDelivery());
+        var showTroco = state.pay === "Dinheiro" || (isPayOnDelivery() && state.subPay === "Dinheiro");
+        $("trocoWrap").classList.toggle("show", showTroco);
       }
       $("payPills").addEventListener("click", function (ev) {
         var btn = ev.target.closest("button[data-pay]");
         if (!btn) return;
         state.pay = btn.getAttribute("data-pay");
         this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === btn); });
-        $("trocoWrap").classList.toggle("show", state.pay === "Dinheiro");
-        updatePixVisibility();
+        updatePaymentUI();
+        if ($("envio").classList.contains("show")) updatePixVisibility();
+      });
+      $("payOnDeliveryPills").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-subpay]");
+        if (!btn) return;
+        var val = btn.getAttribute("data-subpay");
+        if (state.subPay === val) {
+          state.subPay = "";
+          btn.classList.remove("on");
+        } else {
+          state.subPay = val;
+          this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+        }
+        updatePaymentUI();
       });
 
       /* Copiar chave Pix: copia só os números (85921519576) */
@@ -1396,9 +1474,15 @@
         whenOk = markField("f-hora", !!$("in-hora").value) && whenOk;
         if (!whenOk) { showError("Escolha a data e o horário do pedido no passo 3.", "entrega"); return; }
 
+        /* Salvamento automático ao concluir: nome, WhatsApp e endereço
+           completo (rua, número, bairro, complemento, referência e
+           localização, se houver) ficam salvos no navegador mesmo que
+           a pessoa nunca tenha tocado em "Salvar cadastro" — na próxima
+           visita já vem tudo preenchido e o cartão de cadastro aparece. */
         saveProfile(p);
+        try { showSavedCard(p); } catch (e) {}
         resetSendState();
-        updatePixVisibility();
+        updatePaymentUI();
         refreshArea();
         /* Código curto do pedido: vai na mensagem do WhatsApp, nas
            observações da ponte e fica salvo no histórico do cliente. */
@@ -1411,8 +1495,7 @@
           FLAVORS.forEach(function (f) {
             if (qty[f.id] > 0) items.push(qty[f.id] + "x " + f.name);
           });
-          var payLine = state.pay;
-          if (state.pay === "Dinheiro" && $("in-troco").value.trim()) payLine += " (troco para " + $("in-troco").value.trim() + ")";
+          var payLine = getPayLine();
           var orders = loadHistory();
           var qtyMap = {};
           Object.keys(qty).forEach(function (id) { qtyMap[id] = qty[id]; });
@@ -1460,8 +1543,7 @@
           if (addr) addrParts.push(addr);
           if (p.complemento) addrParts.push(p.complemento);
           if (p.referencia) addrParts.push("Ref.: " + p.referencia);
-          var payLine = state.pay;
-          if (state.pay === "Dinheiro" && $("in-troco").value.trim()) payLine += " (troco para " + $("in-troco").value.trim() + ")";
+          var payLine = getPayLine();
           var params = new URLSearchParams();
           params.append("entry.2084344861", p.nome);
           params.append("entry.1277500255", p.fone);
@@ -1519,8 +1601,7 @@
         lines.push("");
         lines.push("*Para quando:* " + formatWhen());
         if (isSameDay() && state.mode === "entrega") lines.push("*Tempo de entrega:* 40 minutos a 1 hora (pedido para hoje)");
-        var payLine = state.pay;
-        if (state.pay === "Dinheiro" && $("in-troco").value.trim()) payLine += " (troco para " + $("in-troco").value.trim() + ")";
+        var payLine = getPayLine();
         lines.push("*Pagamento:* " + payLine);
         var obs = $("in-obs").value.trim();
         if (obs) { lines.push(""); lines.push("*Observações:* " + obs); }
@@ -1590,7 +1671,8 @@
       renderBar();
       refreshMode();
       refreshArea();
-      updatePixVisibility();
+      updatePayOnDeliveryLabel();
+      updatePaymentUI();
       renderHistory();
     </script>
   </body>
