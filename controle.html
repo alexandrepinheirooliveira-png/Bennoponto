@@ -538,12 +538,14 @@
     avaliacao_ativo: true,
     fotos_ativo: true,
     item_kit_festa: true,
+    item_kit_festa_sem_refri: true,
     item_promocao: true,
     item_coxinha_frango: true,
     item_rissole_carne: true,
     item_enroladinho_salsicha: true,
     item_bolinha_mista: true,
     foto_kit_festa: "",
+    foto_kit_festa_sem_refri: "",
     foto_promocao: "",
     foto_coxinha_frango: "",
     foto_rissole_carne: "",
@@ -551,9 +553,10 @@
     foto_bolinha_mista: ""
   };
   var CFG_BOOL_KEYS = ["horario_ativo","cupom_ativo","clube_ativo","tempo_ativo","avaliacao_ativo","fotos_ativo",
-    "item_kit_festa","item_promocao","item_coxinha_frango","item_rissole_carne","item_enroladinho_salsicha","item_bolinha_mista"];
+    "item_kit_festa","item_kit_festa_sem_refri","item_promocao","item_coxinha_frango","item_rissole_carne","item_enroladinho_salsicha","item_bolinha_mista"];
   var CFG_ITEMS = [
     { key: "item_kit_festa", slug: "kit_festa", fotoKey: "foto_kit_festa", label: "Kit Festa" },
+    { key: "item_kit_festa_sem_refri", slug: "kit_festa_sem_refri", fotoKey: "foto_kit_festa_sem_refri", fotoFallback: "foto_kit_festa", label: "Kit Festa sem refrigerante" },
     { key: "item_promocao", slug: "promocao", fotoKey: "foto_promocao", label: "Promoção" },
     { key: "item_coxinha_frango", slug: "coxinha_frango", fotoKey: "foto_coxinha_frango", label: "Coxinha de frango (200g)" },
     { key: "item_rissole_carne", slug: "rissole_carne", fotoKey: "foto_rissole_carne", label: "Rissole de carne (200g)" },
@@ -1048,7 +1051,12 @@
   function getFotoSrc(it){
     if(fotoPreview[it.slug]) return fotoPreview[it.slug];
     var v = cfg[it.fotoKey];
-    return v ? String(v).trim() : "";
+    if(v) return String(v).trim();
+    if(it.fotoFallback){
+      var f = cfg[it.fotoFallback];
+      if(f) return String(f).trim();
+    }
+    return "";
   }
   function fotoThumbHTML(it){
     var src = getFotoSrc(it);
