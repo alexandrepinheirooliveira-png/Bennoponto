@@ -183,6 +183,8 @@
         margin: 0;
       }
       .check-item:has(input:checked) { border-color: var(--yellow); background: var(--surface-2); }
+      .check-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .check-desc { font-weight: 600; font-size: 0.86rem; color: var(--ink-2); line-height: 1.35; }
       .check-err { display: none; color: var(--error); font-size: 0.85rem; font-weight: 700; margin-top: 8px; }
       .check-err.show { display: block; }
 
@@ -338,11 +340,10 @@
             <fieldset>
               <legend class="sr-only" style="position:absolute;left:-9999px;">Produtos de interesse</legend>
               <div class="check-list" id="check-list">
-                <label class="check-item"><input type="checkbox" name="interesse" value="Salgados congelados" /> Salgados congelados</label>
-                <label class="check-item"><input type="checkbox" name="interesse" value="Salgados fritos" /> Salgados fritos</label>
-                <label class="check-item"><input type="checkbox" name="interesse" value="Kit festa de mini salgados" /> Kit festa de mini salgados</label>
-                <label class="check-item"><input type="checkbox" name="interesse" value="Mini salgados" /> Mini salgados</label>
-                <label class="check-item"><input type="checkbox" name="interesse" value="Salgados grandes de 200g" /> Salgados grandes de 200g</label>
+                <label class="check-item"><input type="checkbox" name="interesse" value="Mini salgados congelados" /> <span class="check-text">Mini salgados congelados</span></label>
+                <label class="check-item"><input type="checkbox" name="interesse" value="Mini salgados fritos" /> <span class="check-text">Mini salgados fritos</span></label>
+                <label class="check-item"><input type="checkbox" name="interesse" value="Salgados grandes de 200g congelados" /> <span class="check-text"><span>Salgados grandes de 200g congelados</span><span class="check-desc">Coxinha de frango, rissole de carne, enroladinho de salsicha e bolinha mista de queijo e presunto</span></span></label>
+                <label class="check-item"><input type="checkbox" name="interesse" value="Salgados grandes de 200g fritos" /> <span class="check-text"><span>Salgados grandes de 200g fritos</span><span class="check-desc">Coxinha de frango, rissole de carne, enroladinho de salsicha e bolinha mista de queijo e presunto</span></span></label>
               </div>
               <p class="check-err" id="check-err">Marca pelo menos um item que você quer revender.</p>
             </fieldset>
