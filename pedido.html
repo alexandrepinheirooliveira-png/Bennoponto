@@ -795,10 +795,10 @@
       ];
       var GRANDE_PRICE = 5;
       var FLAVORS = [
-        { id: "coxinha",     name: "Coxinha grande" },
-        { id: "risole",      name: "Risole de carne grande" },
-        { id: "enroladinho", name: "Enroladinho grande" },
-        { id: "bolinha",     name: "Bolinha mista grande (queijo e presunto)" }
+        { id: "coxinha",     name: "Coxinha de frango (200g)" },
+        { id: "risole",      name: "Rissole de carne (200g)" },
+        { id: "enroladinho", name: "Enroladinho de salsicha (200g)" },
+        { id: "bolinha",     name: "Bolinha mista de queijo e presunto (200g)" }
       ];
 
       var qty = {};
@@ -843,7 +843,7 @@
         var rows = FLAVORS.map(function (f) {
           return '<div class="flavor-row">' +
             '<span class="flavor-name">' + f.name + '<span class="flavor-sub" id="lt-' + f.id + '"></span></span>' +
-            stepperHtml(f.id, f.name + " de 200g") +
+            stepperHtml(f.id, f.name) +
           '</div>';
         }).join("");
         card.innerHTML =
@@ -1309,7 +1309,10 @@
             (function () {
               function norm(s) { return s.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+grande\s*$/i, "").trim().toLowerCase(); }
               var target = norm(name);
-              if (target === "risole") target = "risole de carne";
+              if (target === "risole" || target === "risole de carne") target = "rissole de carne";
+              if (target === "coxinha") target = "coxinha de frango";
+              if (target === "enroladinho") target = "enroladinho de salsicha";
+              if (target === "bolinha mista") target = "bolinha mista de queijo e presunto";
               FLAVORS.forEach(function (f) { if (norm(f.name) === target) qty[f.id] = n; });
             })();
           });
@@ -1406,7 +1409,7 @@
             if (qty[m.id] > 0) items.push(qty[m.id] + "x " + m.name);
           });
           FLAVORS.forEach(function (f) {
-            if (qty[f.id] > 0) items.push(qty[f.id] + "x " + f.name + " (200g)");
+            if (qty[f.id] > 0) items.push(qty[f.id] + "x " + f.name);
           });
           var payLine = state.pay;
           if (state.pay === "Dinheiro" && $("in-troco").value.trim()) payLine += " (troco para " + $("in-troco").value.trim() + ")";
@@ -1450,7 +1453,7 @@
             if (qty[m.id] > 0) items.push(qty[m.id] + "x " + m.name);
           });
           FLAVORS.forEach(function (f) {
-            if (qty[f.id] > 0) items.push(qty[f.id] + "x " + f.name + " (200g)");
+            if (qty[f.id] > 0) items.push(qty[f.id] + "x " + f.name);
           });
           var addrParts = [];
           var addr = addressLine(p);
@@ -1498,7 +1501,7 @@
           }
         });
         FLAVORS.forEach(function (f) {
-          if (qty[f.id] > 0) lines.push("• " + qty[f.id] + "x " + f.name + " (200g) — " + money(qty[f.id] * GRANDE_PRICE));
+          if (qty[f.id] > 0) lines.push("• " + qty[f.id] + "x " + f.name + " — " + money(qty[f.id] * GRANDE_PRICE));
         });
         lines.push("");
         lines.push("*Total do pedido: " + money(t.total) + "*");
