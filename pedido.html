@@ -534,7 +534,8 @@
           <div class="step-num" aria-hidden="true">1</div>
           <h2 id="h-cardapio">Escolha seus salgados</h2>
         </div>
-        <p class="step-sub">Toque no + para adicionar. Atenção: a <strong>Promoção de R$ 30,00</strong> é somente para retirada e não inclui refrigerante. O <strong>Kit Festa de R$ 40,00</strong> já inclui a entrega e o refrigerante.</p>
+        <p style="margin:0 0 2px 52px;font-weight:800;font-size:0.98rem;">Vendemos fritos e congelados · Atacado e varejo</p>
+        <p class="step-sub">Toque no + para adicionar. Todos os nossos kits são só de salgados (mini salgados de festa), sem doces. A <strong>Promoção de R$ 30,00</strong> é somente para retirada e não inclui refrigerante. O <strong>Kit Festa de R$ 40,00</strong> já inclui a entrega e o refrigerante.</p>
         <div class="menu-list" id="menuList"></div>
       </section>
 
@@ -759,7 +760,7 @@
 
     <footer>
       <div class="f-brand">Ben no Ponto</div>
-      <p>Promoção, kit festa e salgados grandes para a sua encomenda.<br />Fortaleza e região metropolitana • @bennoponto</p>
+      <p>Promoção, kit festa (só mini salgados) e salgados grandes de 200g para a sua encomenda.<br />Fortaleza e região metropolitana • @bennoponto</p>
       <p>WhatsApp: <a href="https://wa.me/5585921519576" target="_blank" rel="noopener">(85) 92151-9576</a> • <a href="https://wa.me/5585991088015" target="_blank" rel="noopener">(85) 99108-8015</a></p>
     </footer>
 
@@ -789,15 +790,15 @@
       var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScfzo45YdngRPSBGPlfEIxFDz8s-zzT1Hi80WuMJ_WHKEOVbw/formResponse";
 
       var MENU = [
-        { id: "promocao", name: "Promoção",  desc: "Preço especial! Somente para retirada e sem refrigerante.",          price: 30, badge: "Só retirada", small: "somente retirada • sem refri" },
-        { id: "kit",      name: "Kit Festa", desc: "O kit completo para a sua festa, com entrega e refrigerante inclusos.", price: 40, badge: "Entrega + refri", small: "entrega e refrigerante inclusos" }
+        { id: "promocao", name: "Promoção",  desc: "Kit de mini salgados de festa — só salgados, sem doces. Somente para retirada e sem refrigerante.",          price: 30, badge: "Só retirada", small: "somente retirada • sem refri" },
+        { id: "kit",      name: "Kit Festa", desc: "Kit de mini salgados de festa — só salgados, sem doces. Com entrega e refrigerante inclusos.", price: 40, badge: "Entrega + refri", small: "entrega e refrigerante inclusos" }
       ];
       var GRANDE_PRICE = 5;
       var FLAVORS = [
-        { id: "coxinha",     name: "Coxinha" },
-        { id: "risole",      name: "Risole" },
-        { id: "enroladinho", name: "Enroladinho" },
-        { id: "bolinha",     name: "Bolinha mista" }
+        { id: "coxinha",     name: "Coxinha grande" },
+        { id: "risole",      name: "Risole de carne grande" },
+        { id: "enroladinho", name: "Enroladinho grande" },
+        { id: "bolinha",     name: "Bolinha mista grande (queijo e presunto)" }
       ];
 
       var qty = {};
@@ -842,12 +843,12 @@
         var rows = FLAVORS.map(function (f) {
           return '<div class="flavor-row">' +
             '<span class="flavor-name">' + f.name + '<span class="flavor-sub" id="lt-' + f.id + '"></span></span>' +
-            stepperHtml(f.id, "salgado grande de " + f.name) +
+            stepperHtml(f.id, f.name + " de 200g") +
           '</div>';
         }).join("");
         card.innerHTML =
-          '<div class="item-top"><h3>Salgados Grandes</h3><span class="badge">' + money(GRANDE_PRICE) + ' cada</span></div>' +
-          '<p>Salgados grandes, um a um. Escolha a quantidade de cada sabor:</p>' +
+          '<div class="item-top"><h3>Salgados Grandes de 200g</h3><span class="badge">' + money(GRANDE_PRICE) + ' cada</span></div>' +
+          '<p>Salgados grandes de 200g, um a um. Escolha a quantidade de cada sabor:</p>' +
           rows;
         menuList.appendChild(card);
       })();
@@ -1305,10 +1306,12 @@
             var n = Math.min(99, parseInt(m[1], 10) || 0);
             var name = m[2];
             MENU.forEach(function (mi) { if (mi.name === name) qty[mi.id] = n; });
-            if (/ grande$/.test(name)) {
-              var fname = name.replace(/ grande$/, "");
-              FLAVORS.forEach(function (f) { if (f.name === fname) qty[f.id] = n; });
-            }
+            (function () {
+              function norm(s) { return s.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+grande\s*$/i, "").trim().toLowerCase(); }
+              var target = norm(name);
+              if (target === "risole") target = "risole de carne";
+              FLAVORS.forEach(function (f) { if (norm(f.name) === target) qty[f.id] = n; });
+            })();
           });
         }
         ids.forEach(function (id) { renderItem(id); });
@@ -1403,7 +1406,7 @@
             if (qty[m.id] > 0) items.push(qty[m.id] + "x " + m.name);
           });
           FLAVORS.forEach(function (f) {
-            if (qty[f.id] > 0) items.push(qty[f.id] + "x " + f.name + " grande");
+            if (qty[f.id] > 0) items.push(qty[f.id] + "x " + f.name + " (200g)");
           });
           var payLine = state.pay;
           if (state.pay === "Dinheiro" && $("in-troco").value.trim()) payLine += " (troco para " + $("in-troco").value.trim() + ")";
@@ -1447,7 +1450,7 @@
             if (qty[m.id] > 0) items.push(qty[m.id] + "x " + m.name);
           });
           FLAVORS.forEach(function (f) {
-            if (qty[f.id] > 0) items.push(qty[f.id] + "x " + f.name + " grande");
+            if (qty[f.id] > 0) items.push(qty[f.id] + "x " + f.name + " (200g)");
           });
           var addrParts = [];
           var addr = addressLine(p);
@@ -1495,7 +1498,7 @@
           }
         });
         FLAVORS.forEach(function (f) {
-          if (qty[f.id] > 0) lines.push("• " + qty[f.id] + "x Salgado grande — " + f.name + " — " + money(qty[f.id] * GRANDE_PRICE));
+          if (qty[f.id] > 0) lines.push("• " + qty[f.id] + "x " + f.name + " (200g) — " + money(qty[f.id] * GRANDE_PRICE));
         });
         lines.push("");
         lines.push("*Total do pedido: " + money(t.total) + "*");
