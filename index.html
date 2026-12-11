@@ -211,6 +211,23 @@
       .field .err { display: none; color: var(--error); font-size: 0.85rem; font-weight: 700; margin-top: 4px; }
       .field.invalid .err { display: block; }
       .save-note { color: var(--ink-2); font-size: 0.88rem; margin: 0; }
+      .geo-box { border: 2px dashed var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; background: var(--surface-2); }
+      .geo-text { margin: 0; color: var(--ink-2); font-size: 0.92rem; }
+      .geo-status { margin: 0; font-weight: 800; font-size: 0.92rem; display: none; }
+      .geo-status.show { display: block; }
+      .geo-status.ok { color: var(--green-dark); }
+      @media (prefers-color-scheme: dark) { .geo-status.ok { color: #5fd68b; } }
+      .area-note { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-weight: 800; font-size: 0.95rem; color: var(--red-dark); }
+      .area-note svg { flex: 0 0 auto; }
+      @media (prefers-color-scheme: dark) { .area-note { color: var(--yellow-soft); } }
+      .area-warn {
+        display: none; margin: 12px 0 0;
+        background: #fdecec; color: #8f030d;
+        border: 1.5px solid #f3b6b6; border-radius: 12px;
+        padding: 10px 14px; font-size: 0.92rem; font-weight: 700; line-height: 1.45;
+      }
+      .area-warn.show { display: block; }
+      @media (prefers-color-scheme: dark) { .area-warn { background: #3d1414; color: #ffb4a6; border-color: #6e2a24; } }
       .form-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
       .saved-ok { color: var(--green-dark); font-weight: 800; font-size: 0.92rem; display: none; }
       @media (prefers-color-scheme: dark) { .saved-ok { color: #5fd68b; } }
@@ -433,6 +450,16 @@
             <span>Ponto de referência <span class="opt">(opcional)</span></span>
             <input type="text" id="in-referencia" placeholder="Ex.: em frente à padaria, portão azul…" />
           </label>
+          <div class="geo-box">
+            <div>
+              <button type="button" class="btn btn-ghost" id="geoBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                Usar minha localização
+              </button>
+            </div>
+            <p class="geo-text">Toque para compartilhar sua localização e facilitar a entrega.</p>
+            <p class="geo-status" id="geoStatus" role="status"></p>
+          </div>
           <div class="form-actions">
             <button type="submit" class="btn btn-red">Salvar cadastro</button>
             <span class="saved-ok" id="savedOk">Cadastro salvo! ✓</span>
@@ -460,6 +487,11 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             <span><strong>Pedidos para o mesmo dia: entrega em 40 minutos a 1 hora.</strong></span>
           </div>
+          <p class="area-note">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            Entregas somente em Horizonte.
+          </p>
+          <div class="area-warn" id="areaWarn" role="note">Parece que você está fora de Horizonte. Entregamos somente em Horizonte, mas você pode enviar o pedido mesmo assim que a gente avalia.</div>
 
           <p class="group-label" id="lbl-quando">Para quando?</p>
           <div class="grid-2">
@@ -505,6 +537,11 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             <span><strong>Pedidos para o mesmo dia: entrega em 40 minutos a 1 hora.</strong></span>
           </div>
+          <p class="area-note">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            Entregas somente em Horizonte.
+          </p>
+          <div class="area-warn" id="areaWarnFinal" role="note">Parece que você está fora de Horizonte. Entregamos somente em Horizonte, mas você pode enviar o pedido mesmo assim que a gente avalia.</div>
           <button type="button" class="btn-send" id="waBtn1">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
             <span id="waBtn1Label">Abrir no WhatsApp — (85) 92151-9576</span>
@@ -663,6 +700,7 @@
         FIELDS.forEach(function (f) { $("in-" + f).value = p[f] || ""; });
       }
       function saveProfile(p) {
+        if (geo) { p.lat = geo.lat; p.lng = geo.lng; }
         try { localStorage.setItem(LS_KEY, JSON.stringify(p)); } catch (e) {}
       }
       function loadProfile() {
@@ -685,6 +723,7 @@
         if (addr) lines.push("Endereço: " + addr);
         if (p.complemento) lines.push("Complemento: " + p.complemento);
         if (p.referencia) lines.push("Referência: " + p.referencia);
+        if (p.lat && p.lng) lines.push("Localização compartilhada ✓");
         $("savedInfo").textContent = lines.join("\n") + "\n\nSeus dados já estão preenchidos. Se mudou algo, é só editar.";
         $("savedCard").classList.add("show");
         $("profileForm").style.display = "none";
@@ -694,11 +733,89 @@
         $("profileForm").style.display = "";
       }
 
+      var geo = null;
       var existing = loadProfile();
       if (existing && existing.nome) {
         fillForm(existing);
+        if (existing.lat && existing.lng) {
+          geo = { lat: existing.lat, lng: existing.lng };
+          var st0 = $("geoStatus");
+          st0.textContent = "Localização capturada ✓";
+          st0.classList.add("show", "ok");
+        }
         showSavedCard(existing);
       }
+
+      /* ---------- Localização do cliente ----------
+         Só pede quando o cliente toca no botão (o navegador exige o toque
+         e a permissão). Se recusar ou der erro, o pedido segue normalmente
+         só com o endereço digitado — nunca bloqueia. */
+      function geoLink() {
+        return geo ? "https://www.google.com/maps?q=" + geo.lat + "," + geo.lng : "";
+      }
+      $("geoBtn").addEventListener("click", function () {
+        var status = $("geoStatus");
+        status.classList.add("show");
+        status.classList.remove("ok");
+        if (!("geolocation" in navigator)) {
+          status.textContent = "Seu navegador não permite compartilhar a localização. Sem problema: o pedido segue só com o endereço digitado.";
+          return;
+        }
+        status.textContent = "Buscando sua localização…";
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            geo = {
+              lat: Number(pos.coords.latitude).toFixed(6),
+              lng: Number(pos.coords.longitude).toFixed(6)
+            };
+            status.textContent = "Localização capturada ✓";
+            status.classList.add("ok");
+            var p = loadProfile();
+            if (p && p.nome) saveProfile(p);
+            refreshArea();
+          },
+          function () {
+            geo = null;
+            status.textContent = "Não foi possível pegar sua localização. Sem problema: o pedido segue só com o endereço digitado.";
+            refreshArea();
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+        );
+      });
+
+      /* ---------- Área de entrega: somente Horizonte (limite suave) ----------
+         Nunca bloqueia o pedido: só avisa o cliente e marca o pedido
+         para a equipe avaliar. Retirada é liberada para qualquer pessoa. */
+      var HORIZONTE = { lat: -4.10182, lng: -38.48326 };
+      var AREA_LIMIT_KM = 20;
+      var OTHER_CITIES = ["fortaleza", "pacajus", "chorozinho", "aquiraz", "eusebio", "itaitinga", "guaiuba", "maranguape", "maracanau", "caucaia", "cascavel", "beberibe", "pindoretama", "redencao", "barreira", "ocara", "aracoiaba", "baturite"];
+      function normText(s) {
+        return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+      function distKm(lat1, lng1, lat2, lng2) {
+        var R = 6371, rad = Math.PI / 180;
+        var dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 2 * R * Math.asin(Math.sqrt(a));
+      }
+      function addressOtherCity(p) {
+        var text = normText([p.rua, p.bairro, p.complemento, p.referencia].join(" "));
+        return OTHER_CITIES.some(function (c) { return text.indexOf(c) !== -1; });
+      }
+      function outOfArea() {
+        if (state.mode !== "entrega") return false;
+        if (geo && distKm(Number(geo.lat), Number(geo.lng), HORIZONTE.lat, HORIZONTE.lng) > AREA_LIMIT_KM) return true;
+        return addressOtherCity(readForm());
+      }
+      function refreshArea() {
+        var out = outOfArea();
+        var w1 = $("areaWarn"); if (w1) w1.classList.toggle("show", out);
+        var w2 = $("areaWarnFinal"); if (w2) w2.classList.toggle("show", out);
+      }
+      ["rua", "bairro", "complemento", "referencia"].forEach(function (f) {
+        $("in-" + f).addEventListener("input", refreshArea);
+      });
 
       $("editProfileBtn").addEventListener("click", function () {
         showForm();
@@ -755,6 +872,7 @@
         var req = mode === "entrega";
         document.querySelectorAll(".addr-req").forEach(function (el) { el.style.display = req ? "" : "none"; });
         if (!req) ["f-rua", "f-numero", "f-bairro"].forEach(function (id) { $(id).classList.remove("invalid"); });
+        refreshArea();
       }
       $("modeEntrega").addEventListener("click", function () { setMode("entrega"); });
       $("modeRetirada").addEventListener("click", function () { setMode("retirada"); });
@@ -843,6 +961,7 @@
 
         saveProfile(p);
         resetSendState();
+        refreshArea();
         sendToSheet(p);
         $("envio").classList.add("show");
         /* Automático: finalizar já abre o WhatsApp do primeiro número
@@ -882,7 +1001,12 @@
           params.append("entry.671587369", state.mode === "entrega" ? "Entrega" : "Retirada");
           params.append("entry.1814097994", formatWhen());
           params.append("entry.397530984", payLine);
-          params.append("entry.279888012", $("in-obs").value.trim());
+          var obsParts = [];
+          var obsText = $("in-obs").value.trim();
+          if (obsText) obsParts.push(obsText);
+          if (geo) obsParts.push("Localização: " + geoLink());
+          if (outOfArea()) obsParts.push("⚠️ Fora da área de entrega (Horizonte) — avaliar");
+          params.append("entry.279888012", obsParts.join(" — "));
           params.append("fvv", "1");
           params.append("pageHistory", "0");
           params.append("submit", "Submit");
@@ -918,6 +1042,8 @@
         if (addr) lines.push("Endereço: " + addr);
         if (p.complemento) lines.push("Complemento: " + p.complemento);
         if (p.referencia) lines.push("Ponto de referência: " + p.referencia);
+        if (geo) lines.push("Localização no mapa: " + geoLink());
+        if (outOfArea()) lines.push("⚠️ Fora da área de entrega (Horizonte) — avaliar");
         lines.push("");
         lines.push("*Para quando:* " + formatWhen());
         if (isSameDay() && state.mode === "entrega") lines.push("*Tempo de entrega:* 40 minutos a 1 hora (pedido para hoje)");
@@ -991,6 +1117,7 @@
       FLAVORS.forEach(function (f) { renderItem(f.id); });
       renderBar();
       refreshMode();
+      refreshArea();
     </script>
   </body>
 </html>
