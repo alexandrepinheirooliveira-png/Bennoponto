@@ -123,16 +123,44 @@
 
   /* ---------- Áreas do painel (Operação / Configurações) ---------- */
   .viewtabs{
-    display:grid; grid-template-columns:1fr 1fr; gap:8px;
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;
     background:var(--surface); border-radius:16px; padding:6px;
     box-shadow:var(--shadow-sm);
   }
   .viewtab{
     border:none; background:transparent; color:var(--dim);
-    border-radius:12px; padding:8px;
-    font-weight:700; font-size:1rem; min-height:2.75rem;
+    border-radius:12px; padding:8px 4px;
+    font-weight:700; font-size:.92rem; min-height:2.75rem;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
   }
   .viewtab.active{background:var(--marca); color:#fff}
+  .vbadge{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:22px; height:22px; border-radius:999px; padding:0 6px;
+    background:var(--ouro); color:#7a5200;
+    font-size:.78rem; font-weight:800; line-height:1;
+  }
+  .viewtab.active .vbadge{background:#fff; color:var(--marca)}
+
+  /* ---------- Cotações ---------- */
+  .cot-summary{
+    margin:0 0 12px; color:var(--dim); font-size:.9rem; line-height:1.45;
+  }
+  .cot-summary b{color:var(--ink)}
+  .proposta{
+    margin-top:10px; background:var(--alt); border-radius:12px;
+    padding:10px 12px; font-size:.95rem; line-height:1.5;
+    white-space:pre-wrap; word-break:break-word;
+  }
+  .proposta .plabel{
+    display:block; font-family:"Baloo 2", system-ui, sans-serif;
+    font-weight:700; font-size:.8rem; color:var(--dim); margin-bottom:2px;
+  }
+  .pill.st-nova{background:#fff0c2; color:#7a5200; border-color:#e8c95a}
+  .pill.st-em_negociacao{background:#dceeff; color:#0f4c9c; border-color:#9cc4ee}
+  .pill.st-fechada{background:#dcf5df; color:#1c6e2a; border-color:#9bd8a5}
+  .pill.st-recusada{background:#ececec; color:#5f5f5f; border-color:#cfcfcf}
+  .card.is-recusada{opacity:.7}
 
   .toolbar{
     display:flex; align-items:center; justify-content:space-between; gap:10px;
@@ -414,6 +442,7 @@
   <main class="wrap">
     <nav class="viewtabs" aria-label="Áreas do painel">
       <button type="button" class="viewtab active" id="viewPedidos">Operação</button>
+      <button type="button" class="viewtab" id="viewCotacoes">Cotações<span class="vbadge hidden" id="cotBadge">0</span></button>
       <button type="button" class="viewtab" id="viewConfig">Configurações</button>
     </nav>
 
@@ -436,6 +465,22 @@
       <div class="loading"><div class="spin"></div>Buscando os pedidos…</div>
     </div>
     </div><!-- /ordersView -->
+
+    <!-- ============ COTAÇÕES ============ -->
+    <section id="cotacoesView" class="hidden" aria-label="Cotações de comerciantes">
+      <div class="toolbar">
+        <span class="updated" id="cotUpdatedAt">Carregando cotações…</span>
+        <button class="btn-refresh" id="btnRefreshCot" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Atualizar</button>
+      </div>
+
+      <div id="cotMsgArea"></div>
+
+      <p class="cot-summary" id="cotSummary"></p>
+
+      <div id="cotListArea">
+        <div class="loading"><div class="spin"></div>Buscando as cotações…</div>
+      </div>
+    </section>
 
     <!-- ============ CONFIGURAÇÕES ============ -->
     <section id="configView" class="hidden" aria-label="Configurações da loja">
@@ -663,6 +708,221 @@
       }
     });
     return list;
+  }
+
+  /* ---------- cotações de comerciantes (aba Cotacoes da planilha) ---------- */
+  var COTACOES_URL = "https://docs.google.com/spreadsheets/d/1x5OlEqRt_ogSxFC6NU6Xolh_C4KHpPRF__kH5mGGMKE/gviz/tq?tqx=out:csv&sheet=Cotacoes";
+  var COT_LABEL = {
+    nova: "Nova",
+    em_negociacao: "Em negociação",
+    fechada: "Fechada",
+    recusada: "Recusada"
+  };
+  var cotacoes = [];
+  var cotOverrides = {}; // id -> {status, at}
+  var cotLoaded = false;
+
+  function normCotStatus(s){
+    var v = normKey(s).replace(/[\s-]+/g,"_");
+    if(v === "em_negociacao" || v === "negociacao" || v === "em_andamento" || v === "negociando") return "em_negociacao";
+    if(v === "fechada" || v === "fechado" || v === "concluida" || v === "concluido") return "fechada";
+    if(v === "recusada" || v === "recusado" || v === "cancelada" || v === "cancelado") return "recusada";
+    return "nova";
+  }
+
+  function rowsToCotacoes(rows){
+    if(!rows.length) return [];
+    var header = rows[0].map(normKey);
+    function col(names){
+      for(var k = 0; k < names.length; k++){
+        var idx = header.indexOf(normKey(names[k]));
+        if(idx > -1) return idx;
+      }
+      return -1;
+    }
+    var cId = col(["ID","Id"]);
+    var cData = col(["Data"]);
+    var cNome = col(["Nome"]);
+    var cEmp = col(["Empresa"]);
+    var cWa = col(["WhatsApp","Whatsapp","Telefone"]);
+    var cEnd = col(["Endereco","Endereço"]);
+    var cInt = col(["Interesse"]);
+    var cQtd = col(["Quantidade"]);
+    var cProp = col(["Proposta"]);
+    var cStatus = col(["Status","Situação","Situacao"]);
+    function get(r, idx){ return idx > -1 && r[idx] != null ? String(r[idx]).trim() : ""; }
+    var out = [];
+    for(var i = 1; i < rows.length; i++){
+      var r = rows[i];
+      if(!r || r.every(function(x){ return !String(x).trim(); })) continue;
+      var id = get(r, cId);
+      if(!id && !get(r, cNome) && !get(r, cEmp)) continue;
+      out.push({
+        id: id,
+        data: get(r, cData),
+        nome: get(r, cNome),
+        empresa: get(r, cEmp),
+        whatsapp: get(r, cWa),
+        endereco: get(r, cEnd),
+        interesse: get(r, cInt),
+        quantidade: get(r, cQtd),
+        proposta: get(r, cProp),
+        status: normCotStatus(get(r, cStatus))
+      });
+    }
+    return out.reverse(); // mais recentes primeiro
+  }
+
+  function applyCotOverrides(list){
+    var now = Date.now();
+    list.forEach(function(c){
+      var ov = cotOverrides[c.id];
+      if(ov){
+        if(c.status === ov.status || now - ov.at > 10 * 60 * 1000){
+          delete cotOverrides[c.id];
+        } else {
+          c.status = ov.status;
+        }
+      }
+    });
+    return list;
+  }
+
+  function showCotMsg(html, kind){
+    $("cotMsgArea").innerHTML = html ? '<div class="banner ' + kind + '">' + html + '</div>' : "";
+  }
+
+  function loadCotacoes(manual){
+    var btn = $("btnRefreshCot");
+    if(manual){ btn.disabled = true; }
+    fetch(COTACOES_URL + "&_=" + Date.now(), { cache: "no-store" })
+      .then(function(res){
+        if(!res.ok) throw new Error("http " + res.status);
+        return res.text();
+      })
+      .then(function(text){
+        var t = text.replace(/^\uFEFF/, "").trim();
+        if(!t || t.charAt(0) === "<") throw new Error("resposta invalida");
+        cotacoes = applyCotOverrides(rowsToCotacoes(parseCSV(t)));
+        cotLoaded = true;
+        var d = new Date();
+        $("cotUpdatedAt").innerHTML = "Atualizado às <b>" + d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) + "</b> · atualiza sozinho a cada minuto";
+        showCotMsg("", "");
+        renderCotacoes();
+      })
+      .catch(function(){
+        $("cotUpdatedAt").textContent = "Não consegui atualizar agora";
+        if(!cotLoaded){
+          $("cotListArea").innerHTML = '<div class="empty"><strong>Cotações indisponíveis no momento</strong>Não consegui carregar a lista. Confira a conexão e toque em Atualizar.</div>';
+        }
+        showCotMsg("⚠️ Não consegui buscar as cotações agora. Toque em <b>Atualizar</b> para tentar de novo.", "err");
+      })
+      .finally(function(){ btn.disabled = false; });
+  }
+
+  function cotNextAction(c){
+    switch(c.status){
+      case "nova": return { label: "Iniciar negociação", to: "em_negociacao" };
+      case "em_negociacao": return { label: "Marcar fechada", to: "fechada" };
+      default: return null;
+    }
+  }
+  function cotCanRecusar(c){
+    return c.status === "nova" || c.status === "em_negociacao";
+  }
+
+  function cotCardHTML(c){
+    var titulo = c.empresa || c.nome || "Comerciante";
+    var wa = waLink(c.whatsapp);
+    var next = cotNextAction(c);
+    var html = '<article class="card' + (c.status === "recusada" ? " is-recusada" : "") + '" data-cot-id="' + esc(c.id) + '">';
+    html += '<div class="card-head"><div class="card-main">';
+    html += '<h2 class="card-name">' + esc(titulo) + '</h2>';
+    if(c.empresa && c.nome) html += '<p class="phone-row">' + esc(c.nome) + '</p>';
+    if(c.whatsapp) html += '<p class="phone-row">' + icon("phone", 16) + esc(c.whatsapp) + '</p>';
+    html += '</div></div>';
+    if(c.interesse) html += '<div class="itens"><b>Quer revender:</b> ' + esc(c.interesse) + '</div>';
+    if(c.quantidade) html += '<div class="itens"><b>Quantidade:</b> ' + esc(c.quantidade) + '</div>';
+    if(c.proposta) html += '<div class="proposta"><span class="plabel">Proposta do comerciante</span>' + esc(c.proposta) + '</div>';
+    html += '<div class="meta">';
+    if(c.data) html += '<span>' + icon("calendar", 16) + esc(c.data) + '</span>';
+    if(c.endereco) html += '<span>' + icon("pin", 16) + esc(c.endereco) + '</span>';
+    html += '</div>';
+    if(next || cotCanRecusar(c)){
+      html += '<div class="actions" data-cot-actions>';
+      if(next) html += '<button type="button" class="btn btn-next" data-cot-act="next" data-to="' + next.to + '">' + next.label + ' ' + icon("arrow", 16) + '</button>';
+      if(cotCanRecusar(c)) html += '<button type="button" class="btn btn-cancel" data-cot-act="recusar">' + icon("ban", 16) + 'Recusar</button>';
+      html += '</div>';
+    }
+    html += '<div class="card-foot">';
+    html += '<span class="pill st-' + esc(c.status) + '">' + esc(COT_LABEL[c.status] || c.status) + '</span>';
+    html += '<span class="spacer"></span>';
+    if(wa) html += '<a class="btn-wa-round" href="' + wa + '" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp com ' + esc(titulo) + '">' + icon("chat", 20) + '</a>';
+    html += '</div>';
+    html += '</article>';
+    return html;
+  }
+
+  function renderCotacoes(){
+    var novas = 0;
+    cotacoes.forEach(function(c){ if(c.status === "nova") novas++; });
+    var badge = $("cotBadge");
+    badge.textContent = novas;
+    badge.classList.toggle("hidden", novas === 0);
+    var sum = $("cotSummary");
+    if(cotacoes.length){
+      sum.innerHTML = "<b>" + cotacoes.length + "</b> " + (cotacoes.length === 1 ? "cotação recebida" : "cotações recebidas")
+        + (novas ? " · <b>" + novas + "</b> " + (novas === 1 ? "nova aguardando" : "novas aguardando") + " retorno" : " · nenhuma nova no momento")
+        + ". Toque no botão verde para chamar o comerciante no WhatsApp e abrir a negociação.";
+    } else {
+      sum.textContent = "";
+    }
+    var area = $("cotListArea");
+    if(!cotacoes.length){
+      area.innerHTML = '<div class="empty"><strong>Nenhuma cotação ainda</strong>Quando um comerciante preencher o formulário de cotação no site, ele aparece aqui.</div>';
+      return;
+    }
+    area.innerHTML = '<div class="cards">' + cotacoes.map(cotCardHTML).join("") + '</div>';
+  }
+
+  function sendCotacaoStatus(c, newStatus){
+    var body = new URLSearchParams();
+    body.set("entry.2084344861", "ADMIN Herbert");
+    body.set("entry.1277500255", "");
+    body.set("entry.269043043", "");
+    body.set("entry.535561223", "ADMIN COTACAO id=" + c.id + " para " + newStatus);
+    body.set("entry.1266055403", "");
+    body.set("entry.671587369", "");
+    body.set("entry.1814097994", "");
+    body.set("entry.397530984", "");
+    body.set("entry.279888012", "ADMIN: mudar status da cotação ID " + c.id + " (" + (c.empresa || c.nome || "comerciante") + ") para " + newStatus);
+    body.set("fvv", "1");
+    body.set("pageHistory", "0");
+    body.set("submit", "Submit");
+    return fetch(FORM_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: body.toString()
+    });
+  }
+
+  function changeCotStatus(c, newStatus){
+    cotOverrides[c.id] = { status: newStatus, at: Date.now() };
+    c.status = newStatus;
+    renderCotacoes();
+    var quem = c.empresa || c.nome || "Cotação";
+    showCotMsg("✅ Atualização enviada, reflete em até 1 minuto. Cotação de <b>" + esc(quem) + "</b> marcada como <b>" + esc(COT_LABEL[newStatus] || newStatus) + "</b> aqui no painel.", "ok");
+    showToast("Atualização enviada — reflete em até 1 minuto");
+    sendCotacaoStatus(c, newStatus).catch(function(){
+      showToast("Envio feito. Se não refletir em 1 min, avise o Alexandre.");
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function findCotacao(id){
+    for(var i = 0; i < cotacoes.length; i++) if(String(cotacoes[i].id) === String(id)) return cotacoes[i];
+    return null;
   }
 
   /* ---------- configurações: leitura, envio e tela ---------- */
@@ -1205,19 +1465,54 @@
   /* ---------- eventos do painel ---------- */
   function showView(name){
     var isOrders = name === "pedidos";
+    var isCot = name === "cotacoes";
+    var isCfg = name === "config";
     $("ordersView").classList.toggle("hidden", !isOrders);
-    $("configView").classList.toggle("hidden", isOrders);
+    $("cotacoesView").classList.toggle("hidden", !isCot);
+    $("configView").classList.toggle("hidden", !isCfg);
     $("viewPedidos").classList.toggle("active", isOrders);
-    $("viewConfig").classList.toggle("active", !isOrders);
-    $("hdrViewLabel").textContent = isOrders ? "Na operação" : "Configurações da loja";
-    if(!isOrders){
+    $("viewCotacoes").classList.toggle("active", isCot);
+    $("viewConfig").classList.toggle("active", isCfg);
+    $("hdrViewLabel").textContent = isOrders ? "Na operação" : (isCot ? "Cotações de comerciantes" : "Configurações da loja");
+    if(isCot){
+      renderCotacoes();
+      loadCotacoes(false);
+    }
+    if(isCfg){
       renderConfig();
       loadConfig();
     }
     window.scrollTo(0, 0);
   }
   $("viewPedidos").addEventListener("click", function(){ showView("pedidos"); });
+  $("viewCotacoes").addEventListener("click", function(){ showView("cotacoes"); });
   $("viewConfig").addEventListener("click", function(){ showView("config"); });
+
+  $("cotListArea").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-cot-act]");
+    if(!btn) return;
+    var card = btn.closest(".card");
+    var c = card ? findCotacao(card.getAttribute("data-cot-id")) : null;
+    if(!c) return;
+    var act = btn.getAttribute("data-cot-act");
+    if(act === "next"){
+      btn.disabled = true;
+      changeCotStatus(c, btn.getAttribute("data-to"));
+    } else if(act === "recusar"){
+      var actionsEl = card.querySelector("[data-cot-actions]");
+      if(actionsEl){
+        actionsEl.innerHTML = '<button type="button" class="btn btn-next" data-cot-act="confirm-recusar">Confirmar recusa</button>'
+          + '<button type="button" class="btn btn-back" data-cot-act="back">Voltar</button>';
+      }
+    } else if(act === "confirm-recusar"){
+      btn.disabled = true;
+      changeCotStatus(c, "recusada");
+    } else if(act === "back"){
+      renderCotacoes();
+    }
+  });
+
+  $("btnRefreshCot").addEventListener("click", function(){ loadCotacoes(true); });
 
   $("fotoFileInput").addEventListener("change", function(e){
     var file = e.target.files && e.target.files[0];
@@ -1342,9 +1637,10 @@
     $("lockScreen").classList.add("hidden");
     $("panel").classList.remove("hidden");
     loadOrders(false);
+    loadCotacoes(false);
     loadConfig();
     if(refreshTimer) clearInterval(refreshTimer);
-    refreshTimer = setInterval(function(){ loadOrders(false); }, 60000);
+    refreshTimer = setInterval(function(){ loadOrders(false); loadCotacoes(false); }, 60000);
   }
 
   $("lockForm").addEventListener("submit", function(e){
