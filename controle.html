@@ -354,6 +354,8 @@
   .item-main{display:flex; align-items:center; gap:12px}
   .item-main .grow{flex:1; min-width:0}
   .item-row .nm{font-family:"Baloo 2", system-ui, sans-serif; font-weight:700; font-size:.875rem; line-height:1.3}
+  .item-row .desc2{color:var(--dim); font-size:.82rem; line-height:1.4; margin-top:2px}
+  .item-row .preco{font-family:"Baloo 2", system-ui, sans-serif; font-weight:800; font-size:.85rem; color:var(--marca); margin-top:2px}
   .item-row .st{font-weight:600; font-size:.75rem; margin-top:1px}
   .item-row .st.ok{color:var(--green)}
   .item-row .st.off{color:var(--marca-dark)}
@@ -555,13 +557,13 @@
   var CFG_BOOL_KEYS = ["horario_ativo","cupom_ativo","clube_ativo","tempo_ativo","avaliacao_ativo","fotos_ativo",
     "item_kit_festa","item_kit_festa_sem_refri","item_promocao","item_coxinha_frango","item_rissole_carne","item_enroladinho_salsicha","item_bolinha_mista"];
   var CFG_ITEMS = [
-    { key: "item_kit_festa", slug: "kit_festa", fotoKey: "foto_kit_festa", label: "Kit Festa" },
-    { key: "item_kit_festa_sem_refri", slug: "kit_festa_sem_refri", fotoKey: "foto_kit_festa_sem_refri", fotoFallback: "foto_kit_festa", label: "Kit Festa sem refrigerante" },
-    { key: "item_promocao", slug: "promocao", fotoKey: "foto_promocao", label: "Promoção" },
-    { key: "item_coxinha_frango", slug: "coxinha_frango", fotoKey: "foto_coxinha_frango", label: "Coxinha de frango (200g)" },
-    { key: "item_rissole_carne", slug: "rissole_carne", fotoKey: "foto_rissole_carne", label: "Rissole de carne (200g)" },
-    { key: "item_enroladinho_salsicha", slug: "enroladinho_salsicha", fotoKey: "foto_enroladinho_salsicha", label: "Enroladinho de salsicha (200g)" },
-    { key: "item_bolinha_mista", slug: "bolinha_mista", fotoKey: "foto_bolinha_mista", label: "Bolinha mista de queijo e presunto (200g)" }
+    { key: "item_kit_festa", slug: "kit_festa", fotoKey: "foto_kit_festa", label: "Kit Festa", desc: "Kit de mini salgados de festa. Com entrega e refrigerante inclusos.", preco: "R$ 40,00" },
+    { key: "item_kit_festa_sem_refri", slug: "kit_festa_sem_refri", fotoKey: "foto_kit_festa_sem_refri", fotoFallback: "foto_kit_festa", label: "Kit Festa sem refrigerante", desc: "Kit de mini salgados · com entrega · sem refrigerante", preco: "R$ 40,00" },
+    { key: "item_promocao", slug: "promocao", fotoKey: "foto_promocao", label: "Promoção", desc: "Kit de mini salgados de festa. Somente para retirada e sem refrigerante.", preco: "R$ 30,00" },
+    { key: "item_coxinha_frango", slug: "coxinha_frango", fotoKey: "foto_coxinha_frango", label: "Coxinha de frango (200g)", desc: "Salgados grandes de 200g, um a um.", preco: "R$ 5,00 cada" },
+    { key: "item_rissole_carne", slug: "rissole_carne", fotoKey: "foto_rissole_carne", label: "Rissole de carne (200g)", desc: "Salgados grandes de 200g, um a um.", preco: "R$ 5,00 cada" },
+    { key: "item_enroladinho_salsicha", slug: "enroladinho_salsicha", fotoKey: "foto_enroladinho_salsicha", label: "Enroladinho de salsicha (200g)", desc: "Salgados grandes de 200g, um a um.", preco: "R$ 5,00 cada" },
+    { key: "item_bolinha_mista", slug: "bolinha_mista", fotoKey: "foto_bolinha_mista", label: "Bolinha mista de queijo e presunto (200g)", desc: "Salgados grandes de 200g, um a um.", preco: "R$ 5,00 cada" }
   ];
   var fotoPreview = {}; // slug -> dataURL local (prévia imediata após envio)
   var fotoTargetSlug = null;
@@ -1232,6 +1234,8 @@
       + '<ul class="prod-list">';
     CFG_ITEMS.forEach(function(it){
       html += '<li class="item-row"><div class="item-main">' + fotoThumbHTML(it) + '<div class="grow"><div class="nm">' + esc(it.label) + '</div>'
+        + (it.desc ? '<div class="desc2">' + esc(it.desc) + '</div>' : '')
+        + (it.preco ? '<div class="preco">' + esc(it.preco) + '</div>' : '')
         + '<div class="st ' + (cfg[it.key] ? "ok" : "off") + '" data-item-status="' + it.key + '">' + (cfg[it.key] ? "Disponível para pedidos" : "Esgotado") + '</div></div>'
         + switchHTML(it.key, "Ativar ou desativar " + it.label)
         + '</div>'
