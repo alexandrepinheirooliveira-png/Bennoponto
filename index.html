@@ -175,6 +175,45 @@
       .card-body p { margin: 0; color: var(--ink-soft); font-weight: 600; flex: 1; }
       .card-body .btn { margin-top: 0.5rem; align-self: stretch; }
 
+      /* ---------- Clube do Bem ---------- */
+      .clube {
+        border-radius: 24px; padding: 1.8rem 1.5rem;
+        background:
+          radial-gradient(circle at 92% 0%, rgba(255, 196, 0, 0.32), transparent 46%),
+          var(--red);
+        color: #fff;
+        display: grid; gap: 1.1rem; align-items: center;
+        box-shadow: var(--shadow);
+      }
+      @media (min-width: 860px) { .clube { grid-template-columns: 1fr auto; padding: 2rem 2.4rem; } }
+      .clube .ic {
+        width: 56px; height: 56px; border-radius: 50%;
+        background: rgba(255,255,255,0.16); border: 1.5px solid rgba(255,255,255,0.4);
+        display: grid; place-items: center; margin-bottom: 0.6rem;
+      }
+      .clube h2 {
+        font-family: "Titan One", "Nunito", sans-serif; font-weight: 400;
+        font-size: clamp(1.5rem, 4.2vw, 2rem); line-height: 1.15; margin: 0 0 0.4rem;
+      }
+      .clube h2 .hl { color: var(--gold); }
+      .clube p { margin: 0; font-weight: 700; color: #ffe1dc; max-width: 560px; }
+      .clube-stamps { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
+      .clube-stamps span {
+        width: 30px; height: 30px; border-radius: 50%;
+        border: 2px dashed rgba(255,255,255,0.65);
+        display: grid; place-items: center;
+        font-size: 0.78rem; font-weight: 900; color: #ffe9a8;
+      }
+      .clube-stamps span.last {
+        border-style: solid; border-color: var(--gold);
+        background: var(--gold); color: #4a2500;
+      }
+      .btn-clube {
+        background: var(--gold); color: #4a2500; box-shadow: 0 4px 0 var(--gold-deep);
+        font-size: 1.05rem; padding: 0.85rem 1.8rem; white-space: nowrap;
+      }
+      .btn-clube:hover { background: #ffd02e; }
+
       /* ---------- Faixa comerciante ---------- */
       .merchant {
         border-radius: 24px; padding: 2rem 1.5rem;
@@ -408,6 +447,25 @@
         </div>
       </section>
 
+      <!-- Clube do Bem -->
+      <section class="section" id="clube" style="padding-top:0;">
+        <div class="wrap">
+          <div class="clube">
+            <div>
+              <span class="ic" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffc400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>
+              </span>
+              <h2>Clube do Bem — junte 10 selinhos e ganhe <span class="hl">50 salgados grátis</span></h2>
+              <p>A cada compra, você ganha 1 selinho. Completou os 10 selinhos, os 50 salgados são por nossa conta!</p>
+              <div class="clube-stamps" aria-hidden="true">
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="last">50</span>
+              </div>
+            </div>
+            <a class="btn btn-clube" href="pedido.html#clube">Ver meus selinhos</a>
+          </div>
+        </div>
+      </section>
+
       <!-- Canto do comerciante -->
       <section class="section" id="comerciante" style="padding-top:0;">
         <div class="wrap">
@@ -503,5 +561,57 @@
     <a class="wa-float" href="https://wa.me/5585921519576?text=Ol%C3%A1!%20Vim%20pelo%20site%20do%20Ben%20no%20Ponto%20e%20quero%20saber%20mais." target="_blank" rel="noopener" aria-label="Falar com o Ben no Ponto no WhatsApp">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C23.94 6.45 17.5 2 12.04 2Zm0 18.03a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.12.82.83-3.04-.19-.31a8.08 8.08 0 0 1-1.24-4.28c0-4.47 3.64-8.1 8.15-8.1 4.5 0 8.14 3.63 8.14 8.1 0 4.47-3.64 8.12-8.14 8.12Zm4.46-6.08c-.24-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.16-.29.18-.53.06-.24-.12-1.03-.38-1.96-1.21-.73-.65-1.21-1.45-1.36-1.69-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.83-.2-.48-.41-.42-.55-.43h-.47c-.16 0-.43.06-.65.31-.22.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.16 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.44-.59 1.77-1.15.33-.56.33-1.04.23-1.14-.1-.1-.23-.16-.47-.28Z"/></svg>
     </a>
+
+    <script>
+      // Clube do Bem: respeita a chave clube_ativo da aba Config da planilha
+      // compartilhada. Se clube_ativo=nao, a faixa some. Se a leitura falhar
+      // ou a chave não existir, a faixa aparece (padrão).
+      (function () {
+        var section = document.getElementById('clube');
+        if (!section) return;
+        var url = 'https://docs.google.com/spreadsheets/d/1x5OlEqRt_ogSxFC6NU6Xolh_C4KHpPRF__kH5mGGMKE/gviz/tq?tqx=out:csv&sheet=Config';
+        function parseCsv(text) {
+          var rows = [], row = [], field = '', inQuotes = false;
+          for (var i = 0; i < text.length; i++) {
+            var c = text.charAt(i);
+            if (inQuotes) {
+              if (c === '"') {
+                if (text.charAt(i + 1) === '"') { field += '"'; i++; }
+                else inQuotes = false;
+              } else field += c;
+            } else if (c === '"') {
+              inQuotes = true;
+            } else if (c === ',') {
+              row.push(field); field = '';
+            } else if (c === '\n' || c === '\r') {
+              if (c === '\r' && text.charAt(i + 1) === '\n') i++;
+              row.push(field); field = '';
+              rows.push(row); row = [];
+            } else field += c;
+          }
+          if (field.length || row.length) { row.push(field); rows.push(row); }
+          return rows;
+        }
+        function norm(v) {
+          return String(v == null ? '' : v).trim().toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+        fetch(url)
+          .then(function (r) { if (!r.ok) throw new Error('config'); return r.text(); })
+          .then(function (text) {
+            var rows = parseCsv(text);
+            for (var i = 0; i < rows.length; i++) {
+              if (norm(rows[i][0]) === 'clube_ativo') {
+                var v = norm(rows[i][1]);
+                if (v === 'nao' || v === 'false' || v === '0' || v === 'off' || v === 'desativado' || v === 'inativo') {
+                  section.style.display = 'none';
+                }
+                return;
+              }
+            }
+          })
+          .catch(function () { /* leitura falhou: mantém a faixa visível */ });
+      })();
+    </script>
   </body>
 </html>
