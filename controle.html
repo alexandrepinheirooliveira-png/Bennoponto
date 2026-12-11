@@ -516,6 +516,7 @@
 
   var orders = [];
   var overrides = {}; // id -> {status, at}
+  var pagoOverrides = {}; // id -> {pago, at}
   var activeTab = "aberto";
   var refreshTimer = null;
   var toastTimer = null;
@@ -705,6 +706,14 @@
           delete overrides[o.id];
         } else {
           o.status = ov.status;
+        }
+      }
+      var po = pagoOverrides[o.id];
+      if(po){
+        if(o.pago === po.pago || now - po.at > 10 * 60 * 1000){
+          delete pagoOverrides[o.id];
+        } else {
+          o.pago = po.pago;
         }
       }
     });
@@ -1377,8 +1386,8 @@
     html += '<div class="card-foot">';
     html += '<span class="pill st-' + esc(o.status) + '">' + esc(stLabel) + '</span>';
     html += o.pago
-      ? '<span class="pill pago">' + icon("check", 16) + 'Pago</span>'
-      : '<span class="pill naopago">A receber</span>';
+      ? '<button type="button" class="pill pago" data-act="pago" aria-pressed="true" title="Toque para voltar a pendente">Pagamento recebido ✓</button>'
+      : '<button type="button" class="pill naopago" data-act="pago" aria-pressed="false" title="Toque para marcar como recebido">Pagamento pendente</button>';
     html += '<span class="spacer"></span>';
     if(wa) html += '<a class="btn-wa-round" href="' + wa + '" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp com ' + esc(o.cliente) + '">' + icon("chat", 20) + '</a>';
     html += '</div>';
@@ -1441,6 +1450,41 @@
       mode: "no-cors",
       headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
       body: body.toString()
+    });
+  }
+
+  function sendPago(o, pago){
+    var body = new URLSearchParams();
+    body.set("entry.2084344861", "ADMIN Herbert");
+    body.set("entry.1277500255", "");
+    body.set("entry.269043043", "");
+    body.set("entry.535561223", "ADMIN PAGO pedido ID=" + o.id + " para " + (pago ? "sim" : "nao"));
+    body.set("entry.1266055403", "");
+    body.set("entry.671587369", "");
+    body.set("entry.1814097994", "");
+    body.set("entry.397530984", "");
+    body.set("entry.279888012", "ADMIN: marcar pagamento do pedido ID " + o.id + " (código " + o.codigo + ") como " + (pago ? "recebido" : "pendente"));
+    body.set("fvv", "1");
+    body.set("pageHistory", "0");
+    body.set("submit", "Submit");
+    return fetch(FORM_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: body.toString()
+    });
+  }
+
+  function togglePago(o){
+    var novo = !o.pago;
+    pagoOverrides[o.id] = { pago: novo, at: Date.now() };
+    o.pago = novo;
+    render();
+    showToast(novo
+      ? "Pagamento do pedido " + o.codigo + " marcado como recebido — reflete em até 1 minuto"
+      : "Pagamento do pedido " + o.codigo + " voltou a pendente — reflete em até 1 minuto");
+    sendPago(o, novo).catch(function(){
+      showToast("Envio feito. Se não refletir em 1 min, avise o Alexandre.");
     });
   }
 
@@ -1602,6 +1646,9 @@
     if(act === "next"){
       btn.disabled = true;
       changeStatus(o, btn.getAttribute("data-to"));
+    } else if(act === "pago"){
+      btn.disabled = true;
+      togglePago(o);
     } else if(act === "cancel"){
       var actionsEl = card.querySelector("[data-actions]");
       if(actionsEl){
