@@ -291,6 +291,69 @@
   @keyframes sp{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){ .spin{animation:none} }
 
+  /* ---------- Áreas do painel (Pedidos / Configurações) ---------- */
+  .viewtabs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px}
+  .viewtab{
+    border:2px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:14px; padding:11px 8px; font-weight:900; font-size:.95rem;
+  }
+  .viewtab.active{background:var(--ink); border-color:var(--ink); color:var(--bg)}
+
+  /* ---------- Configurações ---------- */
+  .store-banner{
+    border-radius:14px; padding:13px 15px; margin-bottom:12px;
+    font-weight:900; font-size:1rem; line-height:1.3;
+    border:1px solid var(--line);
+  }
+  .store-banner small{display:block; font-weight:700; font-size:.85rem; margin-top:2px; opacity:.85}
+  .store-banner.open{background:var(--green-soft); color:var(--green); border-color:var(--green)}
+  .store-banner.closed{background:var(--red-soft); color:var(--red-dark); border-color:var(--red)}
+  @media (prefers-color-scheme: dark){ .store-banner.closed{color:#ff9aa2} }
+  .cfg-card{margin-bottom:12px}
+  .cfg-card h3{margin:0; font-size:1.05rem; font-weight:900}
+  .cfg-card .desc{margin:4px 0 0; color:var(--ink-2); font-weight:600; font-size:.9rem; line-height:1.45}
+  .cfg-row{display:flex; align-items:flex-start; gap:12px}
+  .cfg-row .grow{flex:1; min-width:0}
+  .switch{
+    position:relative; flex:none;
+    width:54px; height:32px; min-height:32px;
+    border:none; border-radius:999px; background:var(--line);
+    transition:background .15s ease; padding:0;
+  }
+  .switch::after{
+    content:""; position:absolute; top:3px; left:3px;
+    width:26px; height:26px; border-radius:50%; background:#fff;
+    box-shadow:0 1px 4px rgba(0,0,0,.3); transition:left .15s ease;
+  }
+  @media (prefers-reduced-motion: reduce){ .switch, .switch::after{transition:none} }
+  .switch.on{background:var(--green)}
+  .switch.on::after{left:25px}
+  .seg{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px}
+  .seg button{
+    border:2px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:11px; padding:10px 6px; font-weight:800; font-size:.9rem;
+  }
+  .seg button.active{background:var(--red); border-color:var(--red); color:#fff}
+  .cfg-fields{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+  .cfg-fields label{display:block; font-weight:800; font-size:.85rem}
+  .cfg-fields input{
+    width:100%; margin-top:6px;
+    border:2px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:12px; padding:11px 12px;
+    font-size:1rem; font-family:inherit; font-weight:700; outline:none;
+  }
+  .cfg-fields input:focus{border-color:var(--red)}
+  .cfg-fields input:disabled{opacity:.45}
+  .cfg-fields input.upper{text-transform:uppercase}
+  .item-row{display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--line)}
+  .item-row:first-child{border-top:none; padding-top:2px}
+  .item-row .grow{flex:1; min-width:0}
+  .item-row .nm{font-weight:800; font-size:.95rem; line-height:1.3}
+  .item-row .st{font-weight:800; font-size:.8rem}
+  .item-row .st.ok{color:var(--green)}
+  .item-row .st.off{color:var(--red)}
+  .cfg-note{color:var(--ink-2); font-weight:600; font-size:.85rem; line-height:1.5; margin:4px 2px 0}
+
   /* Modal de confirmação */
   .modal-back{
     position:fixed; inset:0; z-index:50;
@@ -359,6 +422,12 @@
   </header>
 
   <main class="wrap">
+    <nav class="viewtabs" aria-label="Áreas do painel">
+      <button type="button" class="viewtab active" id="viewPedidos">📋 Pedidos</button>
+      <button type="button" class="viewtab" id="viewConfig">⚙️ Configurações</button>
+    </nav>
+
+    <div id="ordersView">
     <section class="caixa" aria-label="Resumo do caixa">
       <div class="box">
         <small>Total em pedidos</small>
@@ -389,6 +458,15 @@
     <div id="listArea">
       <div class="loading"><div class="spin"></div>Buscando os pedidos…</div>
     </div>
+    </div><!-- /ordersView -->
+
+    <!-- ============ CONFIGURAÇÕES ============ -->
+    <section id="configView" class="hidden" aria-label="Configurações da loja">
+      <div id="cfgMsgArea"></div>
+      <div id="cfgBody">
+        <div class="loading"><div class="spin"></div>Carregando configurações…</div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -413,6 +491,7 @@
   var EXPECTED_HASH = "81094cddcd2f3f34f4e217fe3f985892c8c3a0a408953b109471e3e68bddad3e";
   var AUTH_KEY = "bnp_herbert_auth";
   var CSV_URL = "https://docs.google.com/spreadsheets/d/1x5OlEqRt_ogSxFC6NU6Xolh_C4KHpPRF__kH5mGGMKE/gviz/tq?tqx=out:csv&sheet=P%C3%A1gina1";
+  var CONFIG_URL = "https://docs.google.com/spreadsheets/d/1x5OlEqRt_ogSxFC6NU6Xolh_C4KHpPRF__kH5mGGMKE/gviz/tq?tqx=out:csv&sheet=Config";
   var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScfzo45YdngRPSBGPlfEIxFDz8s-zzT1Hi80WuMJ_WHKEOVbw/formResponse";
 
   var STATUS_LABEL = {
@@ -430,6 +509,43 @@
   var refreshTimer = null;
   var toastTimer = null;
   var pendingCancel = null;
+
+  /* ---------- configurações da loja (aba Config da planilha) ---------- */
+  var CFG_DEFAULTS = {
+    loja_modo: "automatico",
+    horario_ativo: true,
+    abre: "08:00",
+    fecha: "20:00",
+    cupom_ativo: true,
+    cupom_codigo: "BEMVINDO10",
+    cupom_percentual: 10,
+    tempo_ativo: true,
+    tempo_min: 40,
+    tempo_max: 60,
+    avaliacao_ativo: true,
+    fotos_ativo: true,
+    item_kit_festa: true,
+    item_promocao: true,
+    item_coxinha_frango: true,
+    item_rissole_carne: true,
+    item_enroladinho_salsicha: true,
+    item_bolinha_mista: true
+  };
+  var CFG_BOOL_KEYS = ["horario_ativo","cupom_ativo","tempo_ativo","avaliacao_ativo","fotos_ativo",
+    "item_kit_festa","item_promocao","item_coxinha_frango","item_rissole_carne","item_enroladinho_salsicha","item_bolinha_mista"];
+  var CFG_ITEMS = [
+    { key: "item_kit_festa", label: "Kit Festa" },
+    { key: "item_promocao", label: "Promoção" },
+    { key: "item_coxinha_frango", label: "Coxinha de frango (200g)" },
+    { key: "item_rissole_carne", label: "Rissole de carne (200g)" },
+    { key: "item_enroladinho_salsicha", label: "Enroladinho de salsicha (200g)" },
+    { key: "item_bolinha_mista", label: "Bolinha mista de queijo e presunto (200g)" }
+  ];
+  var cfg = {};
+  (function(){ for(var k in CFG_DEFAULTS) cfg[k] = CFG_DEFAULTS[k]; })();
+  var cfgPending = {}; // chave -> {value, at} (mudanças otimistas aguardando a planilha)
+  var cfgLoaded = false;
+  var cfgRendered = false;
 
   var $ = function(id){ return document.getElementById(id); };
 
@@ -572,6 +688,235 @@
       }
     });
     return list;
+  }
+
+  /* ---------- configurações: leitura, envio e tela ---------- */
+  function showCfgMsg(html, kind){
+    $("cfgMsgArea").innerHTML = html ? '<div class="banner ' + kind + '">' + html + '</div>' : "";
+  }
+  function parseSimCfg(v){
+    var s = normKey(v);
+    return !(s === "nao" || s === "no" || s === "false" || s === "0" || s === "off");
+  }
+  function padTime(v){
+    var p = String(v).split(":");
+    var h = p[0].length < 2 ? "0" + p[0] : p[0];
+    return h + ":" + String(p[1] || "00").slice(0, 2);
+  }
+  function rowsToConfig(rows){
+    var map = {};
+    rows.forEach(function(r){
+      var k = String(r[0] || "").trim().toLowerCase();
+      var v = String(r[1] == null ? "" : r[1]).trim();
+      if(k && k !== "chave") map[k] = v;
+    });
+    var out = {};
+    for(var d in CFG_DEFAULTS) out[d] = CFG_DEFAULTS[d];
+    if(map.loja_modo){
+      var modo = normKey(map.loja_modo);
+      if(modo === "automatico" || modo === "aberto" || modo === "fechado") out.loja_modo = modo;
+    }
+    CFG_BOOL_KEYS.forEach(function(k){ if(k in map) out[k] = parseSimCfg(map[k]); });
+    if(map.abre && /^\d{1,2}:\d{2}/.test(map.abre)) out.abre = padTime(map.abre);
+    if(map.fecha && /^\d{1,2}:\d{2}/.test(map.fecha)) out.fecha = padTime(map.fecha);
+    if(map.cupom_codigo) out.cupom_codigo = map.cupom_codigo.toUpperCase();
+    ["cupom_percentual","tempo_min","tempo_max"].forEach(function(k){
+      if(k in map){ var n = parseInt(map[k], 10); if(!isNaN(n)) out[k] = n; }
+    });
+    return out;
+  }
+
+  function loadConfig(){
+    fetch(CONFIG_URL + "&_=" + Date.now(), { cache: "no-store" })
+      .then(function(res){
+        if(!res.ok) throw new Error("http " + res.status);
+        return res.text();
+      })
+      .then(function(text){
+        var t = text.replace(/^\uFEFF/, "").trim();
+        if(!t || t.charAt(0) === "<") throw new Error("resposta invalida");
+        var fresh = rowsToConfig(parseCSV(t));
+        var now = Date.now();
+        Object.keys(cfgPending).forEach(function(k){
+          var p = cfgPending[k];
+          if(fresh[k] === p.value || now - p.at > 2 * 60 * 1000){
+            delete cfgPending[k];
+          } else {
+            fresh[k] = p.value;
+          }
+        });
+        cfg = fresh;
+        cfgLoaded = true;
+        if(!$("configView").classList.contains("hidden")){
+          var ae = document.activeElement;
+          var typing = ae && $("configView").contains(ae) && ae.tagName === "INPUT";
+          if(typing){ syncConfigUI(); } else { renderConfig(); }
+        }
+      })
+      .catch(function(){
+        if(!cfgLoaded && !$("configView").classList.contains("hidden")){
+          showCfgMsg("⚠️ Não consegui carregar as configurações da planilha agora. Os valores mostrados são os padrões — feche e abra a aba Configurações para tentar de novo.", "err");
+        }
+      });
+  }
+
+  function wireValue(key, value){
+    if(typeof value === "boolean") return value ? "sim" : "nao";
+    if(key === "cupom_codigo") return String(value).toUpperCase();
+    return String(value);
+  }
+
+  function sendConfig(key, wire){
+    var body = new URLSearchParams();
+    body.set("entry.2084344861", "ADMIN Herbert");
+    body.set("entry.1277500255", "");
+    body.set("entry.269043043", "");
+    body.set("entry.535561223", "ADMIN CONFIG " + key + "=" + wire);
+    body.set("entry.1266055403", "");
+    body.set("entry.671587369", "");
+    body.set("entry.1814097994", "");
+    body.set("entry.397530984", "");
+    body.set("entry.279888012", "ADMIN: alterar configuração " + key + " para " + wire);
+    body.set("fvv", "1");
+    body.set("pageHistory", "0");
+    body.set("submit", "Submit");
+    return fetch(FORM_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: body.toString()
+    });
+  }
+
+  function setConfig(key, value){
+    cfg[key] = value;
+    cfgPending[key] = { value: value, at: Date.now() };
+    showCfgMsg("✅ Salvo! A mudança reflete na página do cliente em até 1 minuto.", "ok");
+    showToast("Configuração salva — reflete em até 1 minuto");
+    sendConfig(key, wireValue(key, value)).catch(function(){
+      showToast("Envio feito. Se não refletir em 1 min, avise o Alexandre.");
+    });
+  }
+
+  function storeOpenNow(){
+    if(cfg.loja_modo === "aberto") return true;
+    if(cfg.loja_modo === "fechado") return false;
+    if(!cfg.horario_ativo) return true;
+    var now = new Date();
+    var hhmm = (now.getHours() < 10 ? "0" : "") + now.getHours() + ":" + (now.getMinutes() < 10 ? "0" : "") + now.getMinutes();
+    return cfg.abre <= cfg.fecha
+      ? (hhmm >= cfg.abre && hhmm < cfg.fecha)
+      : (hhmm >= cfg.abre || hhmm < cfg.fecha);
+  }
+
+  function switchHTML(key, label){
+    return '<button type="button" class="switch' + (cfg[key] ? " on" : "") + '" role="switch" aria-checked="' + (cfg[key] ? "true" : "false") + '" aria-label="' + esc(label) + '" data-toggle="' + key + '"></button>';
+  }
+  function segBtnHTML(val, label){
+    return '<button type="button" data-modo="' + val + '"' + (cfg.loja_modo === val ? ' class="active"' : "") + ' aria-pressed="' + (cfg.loja_modo === val ? "true" : "false") + '">' + label + '</button>';
+  }
+  function toggleCardHTML(title, desc, key){
+    return '<div class="card cfg-card"><div class="cfg-row"><div class="grow"><h3>' + title + '</h3>'
+      + '<p class="desc">' + desc + '</p></div>'
+      + switchHTML(key, "Ativar " + title.toLowerCase())
+      + '</div></div>';
+  }
+
+  function renderConfig(){
+    var html = "";
+    html += '<div class="store-banner" id="storeBanner"></div>';
+
+    html += '<div class="card cfg-card"><h3>Loja aberta ou fechada</h3>'
+      + '<p class="desc">No automático, a loja segue o horário de funcionamento. Aberta ou fechada força o estado na hora, ignorando o horário.</p>'
+      + '<div class="seg" role="group" aria-label="Estado da loja">'
+      + segBtnHTML("automatico", "Automático") + segBtnHTML("aberto", "Aberta") + segBtnHTML("fechado", "Fechada")
+      + '</div></div>';
+
+    html += '<div class="card cfg-card"><div class="cfg-row"><div class="grow"><h3>Horário de funcionamento</h3>'
+      + '<p class="desc">Fora desse horário, a página do cliente avisa que a loja está fechada e só aceita encomenda agendada. Vale para todos os dias.</p></div>'
+      + switchHTML("horario_ativo", "Ativar horário de funcionamento")
+      + '</div><div class="cfg-fields">'
+      + '<label>Abre às<input type="time" data-cfg-input="abre" data-dep="horario_ativo" value="' + esc(cfg.abre) + '" /></label>'
+      + '<label>Fecha às<input type="time" data-cfg-input="fecha" data-dep="horario_ativo" value="' + esc(cfg.fecha) + '" /></label>'
+      + '</div></div>';
+
+    html += '<div class="card cfg-card"><div class="cfg-row"><div class="grow"><h3>Cupom de desconto</h3>'
+      + '<p class="desc">Com o cupom ativo, o cliente digita o código na hora do pedido e ganha o desconto.</p></div>'
+      + switchHTML("cupom_ativo", "Ativar cupom de desconto")
+      + '</div><div class="cfg-fields">'
+      + '<label>Código do cupom<input type="text" class="upper" data-cfg-input="cupom_codigo" data-dep="cupom_ativo" value="' + esc(cfg.cupom_codigo) + '" autocomplete="off" autocapitalize="characters" /></label>'
+      + '<label>Desconto (%)<input type="number" inputmode="numeric" min="0" max="100" data-cfg-input="cupom_percentual" data-dep="cupom_ativo" value="' + esc(cfg.cupom_percentual) + '" /></label>'
+      + '</div></div>';
+
+    html += '<div class="card cfg-card"><div class="cfg-row"><div class="grow"><h3>Tempo estimado de entrega</h3>'
+      + '<p class="desc">A página do cliente mostra a previsão de chegada calculada com esses minutos (ex.: chega entre 40 e 60 min).</p></div>'
+      + switchHTML("tempo_ativo", "Ativar tempo estimado de entrega")
+      + '</div><div class="cfg-fields">'
+      + '<label>Mínimo (min)<input type="number" inputmode="numeric" min="0" data-cfg-input="tempo_min" data-dep="tempo_ativo" value="' + esc(cfg.tempo_min) + '" /></label>'
+      + '<label>Máximo (min)<input type="number" inputmode="numeric" min="0" data-cfg-input="tempo_max" data-dep="tempo_ativo" value="' + esc(cfg.tempo_max) + '" /></label>'
+      + '</div></div>';
+
+    html += '<div class="card cfg-card"><h3>Produtos / estoque</h3>'
+      + '<p class="desc">Desative um produto quando o estoque acabar: ele aparece como esgotado na página do cliente e ninguém consegue pedir. Reative quando voltar a ter.</p>'
+      + '<div style="margin-top:8px">';
+    CFG_ITEMS.forEach(function(it){
+      html += '<div class="item-row"><div class="grow"><div class="nm">' + esc(it.label) + '</div>'
+        + '<div class="st ' + (cfg[it.key] ? "ok" : "off") + '" data-item-status="' + it.key + '">' + (cfg[it.key] ? "Disponível para pedidos" : "Esgotado") + '</div></div>'
+        + switchHTML(it.key, "Ativar ou desativar " + it.label)
+        + '</div>';
+    });
+    html += '</div></div>';
+
+    html += toggleCardHTML("Avaliação pós-entrega", "Depois que o pedido é entregue, a página do cliente pede uma avaliação com estrelinhas.", "avaliacao_ativo");
+    html += toggleCardHTML("Fotos nos itens do cardápio", "Mostra a foto de cada item no cardápio da página do cliente, como nos aplicativos de comida.", "fotos_ativo");
+
+    html += '<p class="cfg-note">Tudo que você muda aqui é salvo na hora, sem precisar de botão de salvar, e reflete na página do cliente em até 1 minuto.</p>';
+
+    $("cfgBody").innerHTML = html;
+    cfgRendered = true;
+    syncConfigUI();
+  }
+
+  function syncConfigUI(){
+    if(!cfgRendered) return;
+    var body = $("cfgBody");
+    var sws = body.querySelectorAll("[data-toggle]");
+    for(var i = 0; i < sws.length; i++){
+      var on = !!cfg[sws[i].getAttribute("data-toggle")];
+      sws[i].classList.toggle("on", on);
+      sws[i].setAttribute("aria-checked", on ? "true" : "false");
+    }
+    var segs = body.querySelectorAll("[data-modo]");
+    for(var j = 0; j < segs.length; j++){
+      var act = segs[j].getAttribute("data-modo") === cfg.loja_modo;
+      segs[j].classList.toggle("active", act);
+      segs[j].setAttribute("aria-pressed", act ? "true" : "false");
+    }
+    var sts = body.querySelectorAll("[data-item-status]");
+    for(var m = 0; m < sts.length; m++){
+      var onn = !!cfg[sts[m].getAttribute("data-item-status")];
+      sts[m].textContent = onn ? "Disponível para pedidos" : "Esgotado";
+      sts[m].className = "st " + (onn ? "ok" : "off");
+    }
+    var inps = body.querySelectorAll("[data-cfg-input]");
+    for(var n = 0; n < inps.length; n++){
+      var dep = inps[n].getAttribute("data-dep");
+      if(dep) inps[n].disabled = !cfg[dep];
+    }
+    updateStoreBanner();
+  }
+
+  function updateStoreBanner(){
+    var b = $("storeBanner");
+    if(!b) return;
+    var open = storeOpenNow();
+    var sub;
+    if(cfg.loja_modo === "aberto") sub = "Aberta manualmente, fora do horário automático.";
+    else if(cfg.loja_modo === "fechado") sub = "Fechada manualmente, fora do horário automático.";
+    else if(cfg.horario_ativo) sub = "Pelo horário de funcionamento: " + cfg.abre + " às " + cfg.fecha + ", todos os dias.";
+    else sub = "Horário de funcionamento desativado: a loja fica aberta.";
+    b.className = "store-banner " + (open ? "open" : "closed");
+    b.innerHTML = (open ? "🟢 Loja aberta agora" : "🔴 Loja fechada agora") + "<small>" + esc(sub) + "</small>";
   }
 
   /* ---------- carregamento ---------- */
@@ -729,11 +1074,11 @@
     overrides[o.id] = { status: newStatus, at: Date.now() };
     o.status = newStatus;
     render();
-    var msgHtml = "✅ Atualização enviada, reflete em até 10 minutos. Pedido <b>" + esc(o.codigo) + "</b> marcado como <b>" + esc(displayLabel) + "</b> aqui no painel. O cliente acompanha o andamento na página dele.";
+    var msgHtml = "✅ Atualização enviada, reflete em até 1 minuto. Pedido <b>" + esc(o.codigo) + "</b> marcado como <b>" + esc(displayLabel) + "</b> aqui no painel. O cliente acompanha o andamento na página dele.";
     showMsg(msgHtml, "ok");
-    showToast("Atualização enviada — reflete em até 10 minutos");
+    showToast("Atualização enviada — reflete em até 1 minuto");
     sendStatus(o, newStatus).catch(function(){
-      showToast("Envio feito. Se não refletir em 10 min, avise o Alexandre.");
+      showToast("Envio feito. Se não refletir em 1 min, avise o Alexandre.");
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -744,6 +1089,72 @@
   }
 
   /* ---------- eventos do painel ---------- */
+  function showView(name){
+    var isOrders = name === "pedidos";
+    $("ordersView").classList.toggle("hidden", !isOrders);
+    $("configView").classList.toggle("hidden", isOrders);
+    $("viewPedidos").classList.toggle("active", isOrders);
+    $("viewConfig").classList.toggle("active", !isOrders);
+    if(!isOrders){
+      renderConfig();
+      loadConfig();
+    }
+    window.scrollTo(0, 0);
+  }
+  $("viewPedidos").addEventListener("click", function(){ showView("pedidos"); });
+  $("viewConfig").addEventListener("click", function(){ showView("config"); });
+
+  $("configView").addEventListener("click", function(e){
+    var sw = e.target.closest("[data-toggle]");
+    if(sw){
+      var k = sw.getAttribute("data-toggle");
+      setConfig(k, !cfg[k]);
+      syncConfigUI();
+      return;
+    }
+    var seg = e.target.closest("[data-modo]");
+    if(seg){
+      var v = seg.getAttribute("data-modo");
+      if(v !== cfg.loja_modo){
+        setConfig("loja_modo", v);
+        syncConfigUI();
+      }
+    }
+  });
+
+  $("configView").addEventListener("change", function(e){
+    var inp = e.target.closest("[data-cfg-input]");
+    if(!inp) return;
+    var key = inp.getAttribute("data-cfg-input");
+    var raw = String(inp.value || "").trim();
+    if(key === "abre" || key === "fecha"){
+      if(!/^\d{2}:\d{2}$/.test(raw)){
+        inp.value = cfg[key];
+        showToast("Horário inválido — mantive o anterior.");
+        return;
+      }
+      if(raw !== cfg[key]){ setConfig(key, raw); syncConfigUI(); }
+    } else if(key === "cupom_codigo"){
+      var code = raw.toUpperCase().replace(/\s+/g, "");
+      if(!code){
+        inp.value = cfg.cupom_codigo;
+        showToast("O código do cupom não pode ficar vazio.");
+        return;
+      }
+      inp.value = code;
+      if(code !== cfg.cupom_codigo) setConfig(key, code);
+    } else {
+      var n = parseInt(raw, 10);
+      if(isNaN(n) || n < 0){
+        inp.value = cfg[key];
+        showToast("Valor inválido — mantive o anterior.");
+        return;
+      }
+      if(key === "cupom_percentual" && n > 100){ n = 100; inp.value = "100"; }
+      if(n !== cfg[key]) setConfig(key, n);
+    }
+  });
+
   $("tabs").addEventListener("click", function(e){
     var b = e.target.closest(".tab");
     if(!b) return;
@@ -765,7 +1176,7 @@
       changeStatus(o, btn.getAttribute("data-to"));
     } else if(act === "cancel"){
       pendingCancel = o;
-      $("modalText").textContent = "Cancelar o pedido " + o.codigo + " de " + o.cliente + " (" + money(o.valor) + ")? Essa atualização é enviada na hora e reflete em até 10 minutos.";
+      $("modalText").textContent = "Cancelar o pedido " + o.codigo + " de " + o.cliente + " (" + money(o.valor) + ")? Essa atualização é enviada na hora e reflete em até 1 minuto.";
       $("modalBack").classList.remove("hidden");
     }
   });
@@ -811,6 +1222,7 @@
     $("lockScreen").classList.add("hidden");
     $("panel").classList.remove("hidden");
     loadOrders(false);
+    loadConfig();
     if(refreshTimer) clearInterval(refreshTimer);
     refreshTimer = setInterval(function(){ loadOrders(false); }, 60000);
   }
