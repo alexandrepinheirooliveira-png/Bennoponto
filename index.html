@@ -214,6 +214,32 @@
       }
       .step p { margin: 0; color: var(--ink-soft); font-weight: 600; }
 
+      /* ---------- Instagram ---------- */
+      .insta-box {
+        border-radius: 24px; padding: 2.4rem 1.5rem; text-align: center;
+        color: #fff;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(255, 196, 0, 0.35), transparent 45%),
+          linear-gradient(135deg, #833ab4 0%, #c13584 45%, #e1306c 70%, #f77737 100%);
+        box-shadow: var(--shadow);
+      }
+      .insta-box .ic {
+        width: 64px; height: 64px; margin: 0 auto 1rem;
+        border-radius: 18px; background: rgba(255, 255, 255, 0.18);
+        border: 1.5px solid rgba(255, 255, 255, 0.5);
+        display: grid; place-items: center;
+      }
+      .insta-box h2 {
+        font-family: "Titan One", "Nunito", sans-serif; font-weight: 400;
+        font-size: clamp(1.7rem, 4.6vw, 2.3rem); margin: 0 0 0.5rem;
+      }
+      .insta-box > p { margin: 0 auto 1.8rem; max-width: 520px; font-weight: 700; color: #ffe9f3; font-size: 1.05rem; }
+      .btn-insta-big {
+        background: #fff; color: #b30d63; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+        font-size: 1.1rem; padding: 0.85rem 2rem;
+      }
+      .btn-insta-big:hover { background: #fdf0f6; }
+
       /* ---------- Contato ---------- */
       .contact-box {
         background: var(--red); color: #fff; border-radius: 24px;
@@ -430,6 +456,23 @@
               <h3>Receba ou retire</h3>
               <p>Receba em 40 min a 1 hora nas entregas em Horizonte, ou retire no local.</p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instagram -->
+      <section class="section" id="instagram" style="padding-top:0.5rem;">
+        <div class="wrap">
+          <div class="insta-box">
+            <span class="ic" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="0.6" fill="#fff" stroke="none"/></svg>
+            </span>
+            <h2>Siga a gente no Instagram</h2>
+            <p>Fique por dentro das promoções, novidades e do episódio diário das Aventuras do Ben, todo dia às 17:30!</p>
+            <a class="btn btn-insta-big" href="https://instagram.com/bennoponto" target="_blank" rel="noopener">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="0.6" fill="currentColor" stroke="none"/></svg>
+              Seguir @bennoponto
+            </a>
           </div>
         </div>
       </section>

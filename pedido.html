@@ -590,6 +590,54 @@
       .rating-thanks { margin: 0; font-weight: 800; font-size: 0.92rem; color: var(--green-dark); }
       @media (prefers-color-scheme: dark) { .rating-thanks { color: #5fd68b; } }
       .stars-static { color: #f59e0b; letter-spacing: 2px; font-size: 1.05rem; }
+
+      /* ---------- Instagram: convite na página + mensagem flutuante ---------- */
+      .ig-card {
+        display: flex; gap: 16px; align-items: center;
+        background: var(--surface); border: 2px solid var(--line); border-radius: 18px;
+        padding: 18px 16px; box-shadow: var(--shadow);
+      }
+      @media (max-width: 520px) { .ig-card { flex-direction: column; text-align: center; align-items: center; } }
+      .ig-icon {
+        flex: 0 0 auto; width: 58px; height: 58px; border-radius: 16px;
+        background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+        color: #fff; display: flex; align-items: center; justify-content: center;
+      }
+      .ig-card h2 { font-size: 1.3rem; font-weight: 800; }
+      .ig-card p { margin: 5px 0 0; color: var(--ink-2); font-size: 0.97rem; line-height: 1.45; }
+      .ig-btn {
+        display: inline-flex; align-items: center; gap: 8px; margin-top: 12px;
+        background: linear-gradient(45deg, #dc2743, #cc2366, #bc1888); color: #fff;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 0.98rem;
+        text-decoration: none; border-radius: 999px; padding: 10px 18px; min-height: 46px;
+        box-shadow: 0 3px 0 rgba(143, 3, 13, 0.35);
+      }
+      .ig-btn:active { transform: translateY(2px); box-shadow: none; }
+      .ig-toast {
+        position: fixed; z-index: 60;
+        right: 16px; bottom: calc(118px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 12px);
+        width: min(420px, calc(100% - 32px));
+        background: var(--surface); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 18px;
+        box-shadow: 0 18px 44px rgba(0,0,0,0.28);
+        padding: 16px 42px 16px 16px;
+        opacity: 0; transform: translateY(28px); pointer-events: none;
+        transition: opacity 0.35s ease, transform 0.35s ease;
+      }
+      .ig-toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+      @media (prefers-reduced-motion: reduce) { .ig-toast { transition: none; } }
+      .ig-toast-inner { display: flex; gap: 12px; align-items: flex-start; }
+      .ig-toast .ig-icon { width: 48px; height: 48px; border-radius: 13px; }
+      .ig-toast strong { display: block; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.02rem; line-height: 1.25; }
+      .ig-toast p { margin: 3px 0 0; font-size: 0.92rem; line-height: 1.4; color: var(--ink-2); }
+      .ig-toast .ig-btn { margin-top: 10px; padding: 8px 15px; min-height: 42px; font-size: 0.92rem; }
+      .ig-toast-close {
+        position: absolute; top: 8px; right: 8px;
+        width: 36px; height: 36px; border-radius: 50%;
+        border: none; background: var(--surface-2); color: var(--ink);
+        font-size: 1.25rem; line-height: 1; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
     </style>
   </head>
   <body>
@@ -896,6 +944,23 @@
         <p class="step-sub">Todos os seus pedidos nesta tabelinha, do mais recente ao mais antigo. O andamento atualiza automaticamente aqui.</p>
         <div class="history-list" id="historyList"></div>
       </section>
+
+      <!-- INSTAGRAM -->
+      <section id="instagram" aria-labelledby="h-instagram">
+        <div class="ig-card">
+          <span class="ig-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+          </span>
+          <div>
+            <h2 id="h-instagram">Siga o Ben no Ponto no Instagram</h2>
+            <p>Siga também nossa página no Instagram e fique por dentro das promoções, novidades e dos bastidores.</p>
+            <a class="ig-btn" href="https://instagram.com/bennoponto" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+              Seguir @bennoponto
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer>
@@ -918,6 +983,21 @@
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
           <span id="sendBtnLabel">Finalizar pedido</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Mensagem flutuante do Instagram: aparece só após finalizar o pedido -->
+    <div class="ig-toast" id="igToast" role="dialog" aria-live="polite" aria-label="Siga o Ben no Ponto no Instagram" hidden>
+      <button type="button" class="ig-toast-close" id="igToastClose" aria-label="Fechar mensagem do Instagram">×</button>
+      <div class="ig-toast-inner">
+        <span class="ig-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+        </span>
+        <div>
+          <strong>Pedido finalizado! 🎉</strong>
+          <p>Siga também nossa página no Instagram e fique por dentro das promoções! 📸</p>
+          <a class="ig-btn" href="https://instagram.com/bennoponto" target="_blank" rel="noopener">Seguir @bennoponto</a>
+        </div>
       </div>
     </div>
 
@@ -1890,6 +1970,30 @@
         clearTimeout(showOk._t);
         showOk._t = setTimeout(function () { e.classList.remove("show"); }, 6000);
       }
+      /* Mensagem flutuante do Instagram: só depois de finalizar o pedido.
+         Desliza de baixo, fica acima da barra fixa sem cobrir os botões
+         de WhatsApp da tela de confirmação, e fecha no X. */
+      var igToastTimer = null;
+      function showIgToast() {
+        var toast = $("igToast");
+        if (!toast) return;
+        clearTimeout(igToastTimer);
+        igToastTimer = setTimeout(function () {
+          toast.hidden = false;
+          /* força o navegador a aplicar o estado inicial antes da transição */
+          void toast.offsetWidth;
+          toast.classList.add("show");
+        }, 700);
+      }
+      function hideIgToast() {
+        var toast = $("igToast");
+        if (!toast) return;
+        clearTimeout(igToastTimer);
+        toast.classList.remove("show");
+        setTimeout(function () { toast.hidden = true; }, 380);
+      }
+      var igCloseBtn = $("igToastClose");
+      if (igCloseBtn) igCloseBtn.addEventListener("click", hideIgToast);
       $("historyList").addEventListener("click", function (ev) {
         var rateBtn = ev.target.closest("button[data-rate]");
         if (rateBtn) { rateOrder(rateBtn.getAttribute("data-rate"), parseInt(rateBtn.getAttribute("data-stars"), 10) || 0); return; }
@@ -2013,6 +2117,7 @@
         })();
         sendToSheet(p);
         $("envio").classList.add("show");
+        showIgToast();
         /* Automático: finalizar já abre o WhatsApp do primeiro número
            com a mensagem pronta — o cliente não escolhe número. */
         openWhats(WA_NUMBER, "n1");
@@ -2121,6 +2226,7 @@
 
       function resetSendState() {
         bridgeSent = false;
+        if (typeof hideIgToast === "function") hideIgToast();
         sentTo = { n1: false, n2: false };
         ["waBtn1", "waBtn2"].forEach(function (id) {
           $(id).classList.remove("sent", "highlight");
