@@ -459,8 +459,9 @@
         </div>
       </section>
 
-      <!-- Clube do Bem -->
-      <section class="section" id="clube" style="padding-top:0;">
+      <!-- Clube do Bem (oculto direto na página a pedido do Alexandre em 2026-12-12;
+           só reaparece se clube_ativo=sim na aba Config) -->
+      <section class="section" id="clube" style="display:none;padding-top:0;" hidden>
         <div class="wrap">
           <div class="clube">
             <div>
@@ -575,9 +576,10 @@
     </a>
 
     <script>
-      // Clube do Bem: respeita a chave clube_ativo da aba Config da planilha
-      // compartilhada. Se clube_ativo=nao, a faixa some. Se a leitura falhar
-      // ou a chave não existir, a faixa aparece (padrão).
+      // Clube do Bem: a faixa nasce OCULTA direto na página (pedido do
+      // Alexandre em 2026-12-12). Ela só reaparece se a chave clube_ativo
+      // da aba Config estiver explicitamente =sim. Se a leitura falhar ou
+      // a chave não existir, a faixa continua escondida.
       (function () {
         var section = document.getElementById('clube');
         if (!section) return;
@@ -615,14 +617,18 @@
             for (var i = 0; i < rows.length; i++) {
               if (norm(rows[i][0]) === 'clube_ativo') {
                 var v = norm(rows[i][1]);
-                if (v === 'nao' || v === 'false' || v === '0' || v === 'off' || v === 'desativado' || v === 'inativo') {
+                if (v === 'sim' || v === 'true' || v === '1' || v === 'on' || v === 'ativo') {
+                  section.hidden = false;
+                  section.style.display = '';
+                } else {
+                  section.hidden = true;
                   section.style.display = 'none';
                 }
                 return;
               }
             }
           })
-          .catch(function () { /* leitura falhou: mantém a faixa visível */ });
+          .catch(function () { /* leitura falhou: mantém a faixa escondida */ });
       })();
     </script>
   </body>
